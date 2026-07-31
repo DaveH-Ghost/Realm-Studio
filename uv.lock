@@ -35,7 +35,7 @@ wheels = [
 
 [[package]]
 name = "campaign-rpg-engine"
-version = "1.7.4"
+version = "1.7.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openai" },
@@ -43,14 +43,14 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "rich" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/04/d1/c4504a77263fabf773edff4f84982cc3bab9b3896c1ab850118e3451dbfe/campaign_rpg_engine-1.7.4.tar.gz", hash = "sha256:d82faaff9391e9d3b5756404555aa060fbc971b5b2ce00502dc78805c5f326da", size = 123708, upload-time = "2026-07-24T17:48:19.241Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/31/9a/ab444b8f8f9493e2bb6b7783bb07078b4bf0c69110f33d967f78f8cdd9c5/campaign_rpg_engine-1.7.6.tar.gz", hash = "sha256:eaedcc89135d7dfffe9f6fae26ef882f058bcc37893362159dc1810e93b24c5e", size = 125295, upload-time = "2026-07-31T22:55:22.748Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7f/f8/be79423cd393b74ebd0ee09a84504822ae39fef9f972f52ea69da65350b5/campaign_rpg_engine-1.7.4-py3-none-any.whl", hash = "sha256:9271797807542b439dcfabe04e66c80a0a60949e9a1294de0a5109702c5ab7d2", size = 170574, upload-time = "2026-07-24T17:48:18.165Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/5e/0cf98cbbf99d14a58f0ada045d10ae54d0abb34195d5ecf2a207462f1542/campaign_rpg_engine-1.7.6-py3-none-any.whl", hash = "sha256:bb0cb694ab2d73d179c31c64a1fddbcd098b6699f5a33cb4eaa0a012dd622a12", size = 171999, upload-time = "2026-07-31T22:55:21.569Z" },
 ]
 
 [[package]]
 name = "campaign-rpg-studio"
-version = "1.7.5"
+version = "1.7.6"
 source = { editable = "." }
 dependencies = [
     { name = "campaign-rpg-engine" },
@@ -68,7 +68,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "campaign-rpg-engine", specifier = ">=1.7.4" },
+    { name = "campaign-rpg-engine", specifier = ">=1.7.6" },
     { name = "fastapi", specifier = ">=0.115.0" },
     { name = "python-multipart", specifier = ">=0.0.9" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32.0" },

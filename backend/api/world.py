@@ -57,6 +57,6 @@ def post_edit_area(body: EditAreaRequest) -> dict[str, object]:
 
 @router.post("/api/delete-area")
 def post_delete_area(body: DeleteAreaRequest) -> dict[str, object]:
-    """Delete an empty area."""
+    """Delete an area (clears objects/agents first; refuses last agent / last area)."""
     session = get_session_store().session
     return api_delete_area(session, area_id=body.area_id.strip().lower())

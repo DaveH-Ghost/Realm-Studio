@@ -24,7 +24,7 @@ import {
   renderInitiativeBar,
   syncInitiativeSnapshot,
 } from "./initiativeBar.js";
-import { initLorebooks, refreshLorebookList, refreshLorebookScanPanel } from "./lorebooks.js";
+import { initLorebooks, refreshLorebookList, refreshLorebookScanPanel, refreshLorebookPromptWarning } from "./lorebooks.js";
 import { clearHandlerChoicesCache } from "./objectActions.js";
 import {
   appendTurnLogEntry,
@@ -967,6 +967,9 @@ initPromptLayout({
     }
     void refreshRunTurnTokenHint();
   },
+  onLayoutChangedFn: () => {
+    void refreshLorebookPromptWarning();
+  },
 });
 
 document.getElementById("refresh").addEventListener("click", fetchState);
@@ -1029,7 +1032,7 @@ async function refreshBanner() {
   if (!subtitleEl) return;
   try {
     const health = await getHealth();
-    const studioVersion = health.version || "1.7.5";
+    const studioVersion = health.version || "1.7.6";
     const engineVersion = health.campaign_rpg_engine_version;
     subtitleEl.textContent = engineVersion
       ? `V${studioVersion} — CampAIgn RPG Studio · engine ${engineVersion}`

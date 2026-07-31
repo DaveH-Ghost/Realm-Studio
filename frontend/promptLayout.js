@@ -12,10 +12,12 @@ import {
   putPromptBlocks,
   resetPromptBlocks,
 } from "./api.js";
+import { bindBackdropDismiss } from "./modalDismiss.js";
 
 let showToast = () => {};
 let getActiveAgentId = () => null;
 let onPreviewUpdated = async () => {};
+let onLayoutChanged = async () => {};
 
 /** @type {Array<{ name: string, description?: string, preview?: string }>} */
 let slotCatalog = [];
@@ -70,6 +72,7 @@ export function initPromptLayout({
   showToastFn,
   getActiveAgentIdFn,
   onPreviewUpdatedFn,
+  onLayoutChangedFn,
 }) {
   detailsEl = details;
   listEl = list;
@@ -94,6 +97,7 @@ export function initPromptLayout({
   showToast = showToastFn;
   getActiveAgentId = getActiveAgentIdFn;
   onPreviewUpdated = onPreviewUpdatedFn ?? onPreviewUpdated;
+  onLayoutChanged = onLayoutChangedFn ?? onLayoutChanged;
 
   saveBtn?.addEventListener("click", () => {
     void saveLayout();
@@ -107,10 +111,8 @@ export function initPromptLayout({
   previewCloseBtn?.addEventListener("click", () => {
     closeFullPromptPreview();
   });
-  previewBackdropEl?.addEventListener("click", (e) => {
-    if (e.target === previewBackdropEl) {
-      closeFullPromptPreview();
-    }
+  bindBackdropDismiss(previewBackdropEl, () => {
+    closeFullPromptPreview();
   });
   addBtn?.addEventListener("click", () => {
     addBlockFromForm().catch((err) => showToast(String(err.message || err), true));
@@ -643,6 +645,7 @@ async function saveLayout() {
     updateStatus();
     showToast("Prompt layout saved.", false);
     await refreshPreview();
+    await onLayoutChanged();
   } catch (err) {
     showToast(String(err.message || err), true);
   }
@@ -660,6 +663,7 @@ async function resetLayout() {
     updateStatus();
     showToast("Prompt layout reset.", false);
     await refreshPreview();
+    await onLayoutChanged();
   } catch (err) {
     showToast(String(err.message || err), true);
   }

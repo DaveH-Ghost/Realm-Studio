@@ -817,7 +817,13 @@ export async function fetchEntityTemplates() {
   return data;
 }
 
-export async function postSaveEntityTemplate({ kind, entityId, filename, includeMemory = false }) {
+export async function postSaveEntityTemplate({
+  kind,
+  entityId,
+  filename,
+  includeMemory = false,
+  preserveId = false,
+}) {
   const res = await fetch("/api/entity-templates/save-from-entity", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -826,6 +832,7 @@ export async function postSaveEntityTemplate({ kind, entityId, filename, include
       entity_id: entityId,
       filename,
       include_memory: includeMemory,
+      preserve_id: preserveId,
     }),
   });
   const data = await res.json();
@@ -864,6 +871,7 @@ export async function downloadEntityTemplateFromEntity({
   entityId,
   filename,
   includeMemory = false,
+  preserveId = false,
 }) {
   const res = await fetch("/api/entity-templates/export-from-entity", {
     method: "POST",
@@ -873,6 +881,7 @@ export async function downloadEntityTemplateFromEntity({
       entity_id: entityId,
       filename,
       include_memory: includeMemory,
+      preserve_id: preserveId,
     }),
   });
   return downloadAttachmentResponse(res, filename || "entity-template.json");

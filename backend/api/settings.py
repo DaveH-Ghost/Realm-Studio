@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from backend.hosting import get_hosting_settings, set_public_base_url
+from backend.hosting import get_hosting_settings, set_hosting_settings
 from backend.schemas import HostingSettingsRequest, LlmSettingsRequest
 from backend.settings_api import get_llm_settings, put_llm_settings
 
@@ -35,4 +35,7 @@ def get_hosting_settings_route() -> dict[str, object]:
 
 @router.put("/api/settings/hosting")
 def put_hosting_settings_route(body: HostingSettingsRequest) -> dict[str, object]:
-    return set_public_base_url(body.public_base_url)
+    return set_hosting_settings(
+        public_base_url=body.public_base_url,
+        seat_ttl_hours=body.seat_ttl_hours,
+    )

@@ -1020,9 +1020,28 @@ def test_post_delete_area_route(client):
     assert "closet" not in data["snapshot"]["areas"]
 
 
-def test_post_delete_area_with_agents_rejected(client):
+def test_post_delete_area_with_only_session_agents_rejected(client):
     response = client.post("/api/delete-area", json={"area_id": ROOM})
     assert response.json()["ok"] is False
+    assert "only agent" in response.json()["message"].lower()
+
+
+def test_post_delete_area_clears_contents_when_agents_elsewhere(client):
+    client.post(
+        "/api/create-area",
+        json={"area_id": "wing", "description": "Empty wing."},
+    )
+    spare = create_agent(
+        name="Spare",
+        position=(0, 0),
+        personality="Quiet.",
+        area_id="wing",
+    )
+    assert spare is not None
+    response = client.post("/api/delete-area", json={"area_id": ROOM})
+    data = response.json()
+    assert data["ok"] is True
+    assert ROOM not in data["snapshot"]["areas"]
 
 
 def test_get_llm_settings_never_returns_api_key(client):

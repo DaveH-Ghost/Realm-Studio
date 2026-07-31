@@ -7,6 +7,7 @@ import {
   getLorebook,
   getLorebookScanConfig,
   getLorebooks,
+  getPromptBlocks,
   loadDemoLorebook,
   putLorebook,
   putLorebookScanConfig,
@@ -37,6 +38,7 @@ let addEntryBtn;
 let editorDownloadBtn;
 let scanSourcesEl;
 let scanAgentEl;
+let promptWarningEl;
 
 /** @type {Record<string, boolean>} */
 let scanConfigState = {};
@@ -70,6 +72,7 @@ export function initLorebooks({ showToastFn, onLorebooksChangedFn, getActiveAgen
   editorDownloadBtn = document.getElementById("lorebook-editor-download");
   scanSourcesEl = document.getElementById("lorebook-scan-sources");
   scanAgentEl = document.getElementById("lorebook-scan-agent");
+  promptWarningEl = document.getElementById("lorebooks-prompt-warning");
 
   if (!listEl || !uploadBtn) return;
 
@@ -96,14 +99,34 @@ export function initLorebooks({ showToastFn, onLorebooksChangedFn, getActiveAgen
   registerTabShowHandler("lorebooks", async () => {
     await refreshList();
     await refreshScanPanel();
+    await refreshPromptWarning();
   });
 
   void refreshList();
   void refreshScanPanel();
+  void refreshPromptWarning();
 }
 
 export async function refreshLorebookScanPanel() {
   await refreshScanPanel();
+}
+
+export async function refreshLorebookPromptWarning() {
+  await refreshPromptWarning();
+}
+
+async function refreshPromptWarning() {
+  if (!promptWarningEl) return;
+  try {
+    const data = await getPromptBlocks(getActiveAgentId());
+    const blocks = data.blocks || [];
+    const hasSlot = blocks.some(
+      (block) => block.type === "slot" && block.name === "lorebook",
+    );
+    promptWarningEl.classList.toggle("hidden", hasSlot);
+  } catch {
+    // Keep the previous state if prompt blocks cannot be loaded.
+  }
 }
 
 async function refreshScanPanel() {

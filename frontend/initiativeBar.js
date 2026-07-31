@@ -5,6 +5,7 @@ import {
   postInitiativeOrder,
   putInitiative,
 } from "./api.js";
+import { bindBackdropDismiss } from "./modalDismiss.js";
 import { asArray, normalizeSnapshot } from "./snapshot.js";
 import { showToast } from "./ui.js";
 
@@ -252,9 +253,7 @@ export function initInitiativeBar({ onSnapshotUpdate } = {}) {
   });
   nextBtn?.addEventListener("click", () => void advanceNext());
   modalCancel?.addEventListener("click", closeModal);
-  modalBackdrop?.addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) closeModal();
-  });
+  bindBackdropDismiss(modalBackdrop, closeModal);
   modalSave?.addEventListener("click", () => {
     void saveModal();
   });

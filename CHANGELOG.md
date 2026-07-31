@@ -4,6 +4,40 @@ Studio is distributed via GitHub only (not PyPI). Version tags match `pyproject.
 
 ---
 
+## 1.7.6
+
+**Requires:** `campaign-rpg-engine>=1.7.6`
+
+### UI
+
+- Modal backdrop dismiss only when the press **and** release both land on the backdrop (dragging text selection out of a form no longer closes the modal and loses edits).
+
+- Settings modal scrolls within the viewport (no clipped overflow on short screens).
+- Hosting settings UI keeps **Player seat lifetime** only (public base URL remains via `CAMPAIGN_STUDIO_PUBLIC_URL` / API for advanced hosting).
+- App scrollbars use the dark theme palette.
+- Settings dialog uses a wider two-column layout (LLM | Hosting); stacks on narrow viewports.
+
+- Header toolbar vertically centers text actions with the taller icon buttons (settings / load / save).
+
+### Hosting / player seats
+
+- Settings → **Player seat lifetime (hours)** — default **3**; **0** means seats never expire (until Studio restarts). Applies to newly minted join links.
+
+### Dev server
+
+- Auto-reload is **opt-in** via `--reload` (off by default).
+- On Ctrl+C, Studio wakes open SSE streams so they close before uvicorn’s graceful shutdown; avoids hang and ASGI CancelledError noise.
+
+### Engine dependency
+
+- Joint release with engine **1.7.6** (emote phrasing; session-scoped delete-agent; agent templates can preserve id for unique/affinity agents).
+
+### Entity templates
+
+- Save agent dialog: **Is this agent unique? (Save ID)** — when checked, the template keeps the agent id; load fails if that id already exists. Unchecked assigns a new id on load (previous default).
+
+---
+
 ## 1.7.5
 
 **Requires:** `campaign-rpg-engine>=1.7.4`

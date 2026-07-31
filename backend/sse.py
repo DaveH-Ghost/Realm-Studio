@@ -7,8 +7,9 @@ import json
 from collections.abc import AsyncIterator
 
 from fastapi.responses import StreamingResponse
+from starlette.types import Receive, Scope, Send
 
-from backend.session_events import subscribe, unsubscribe, wait_push
+from backend.session_events import SHUTDOWN_EVENT, subscribe, unsubscribe, wait_push
 from backend.session_store import get_session_store
 
 _KEEPALIVE_SECONDS = 15.0
@@ -25,10 +26,15 @@ async def session_change_event_stream() -> AsyncIterator[str]:
     last_change_rev = -1
     try:
         while True:
-            push = await asyncio.to_thread(wait_push, sub, _KEEPALIVE_SECONDS)
+            try:
+                push = await asyncio.to_thread(wait_push, sub, _KEEPALIVE_SECONDS)
+            except asyncio.CancelledError:
+                break
             if push is None:
                 yield ": keepalive\n\n"
                 continue
+            if push.event == SHUTDOWN_EVENT:
+                break
 
             if push.event == "concurrency_limit":
                 yield f"event: concurrency_limit\ndata: {json.dumps(push.data)}\n\n"
@@ -49,8 +55,18 @@ async def session_change_event_stream() -> AsyncIterator[str]:
         unsubscribe(sub)
 
 
+class _QuietStreamingResponse(StreamingResponse):
+    """Swallow CancelledError when uvicorn force-cancels an open SSE stream."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        except asyncio.CancelledError:
+            return
+
+
 def sse_streaming_response() -> StreamingResponse:
-    return StreamingResponse(
+    return _QuietStreamingResponse(
         session_change_event_stream(),
         media_type="text/event-stream",
         headers=_SSE_HEADERS,

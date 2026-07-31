@@ -66,6 +66,7 @@ def _serialize_list_entry(path: Path, data: dict[str, Any]) -> dict[str, Any]:
         "kind": str(data.get("kind", "")),
         "name": str(data.get("name", "")),
         "include_memory": bool(data.get("include_memory")),
+        "preserve_id": bool(data.get("preserve_id")),
     }
 
 
@@ -120,6 +121,7 @@ def export_entity_template(
     kind: str,
     entity_id: str,
     include_memory: bool = False,
+    preserve_id: bool = False,
 ) -> dict[str, object]:
     kind = (kind or "").strip().lower()
     entity_id = (entity_id or "").strip()
@@ -133,7 +135,11 @@ def export_entity_template(
         agent = session.get_agent(entity_id)
         if agent is None:
             return {"ok": False, "message": f"Agent {entity_id!r} not found."}
-        template = export_agent_template(agent, include_memory=include_memory)
+        template = export_agent_template(
+            agent,
+            include_memory=include_memory,
+            preserve_id=preserve_id,
+        )
     else:
         return {"ok": False, "message": "kind must be 'object' or 'agent'."}
     return {"ok": True, "template": template}
@@ -146,12 +152,14 @@ def save_entity_from_world(
     entity_id: str,
     filename: str,
     include_memory: bool = False,
+    preserve_id: bool = False,
 ) -> dict[str, object]:
     exported = export_entity_template(
         session,
         kind=kind,
         entity_id=entity_id,
         include_memory=include_memory,
+        preserve_id=preserve_id,
     )
     if not exported.get("ok"):
         return exported
@@ -237,12 +245,14 @@ def export_entity_template_download(
     entity_id: str,
     filename: str,
     include_memory: bool = False,
+    preserve_id: bool = False,
 ) -> dict[str, object]:
     exported = export_entity_template(
         session,
         kind=kind,
         entity_id=entity_id,
         include_memory=include_memory,
+        preserve_id=preserve_id,
     )
     if not exported.get("ok"):
         return exported

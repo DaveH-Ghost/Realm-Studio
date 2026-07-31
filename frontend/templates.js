@@ -94,7 +94,7 @@ async function refreshEntityList() {
         renderTemplateRow(item, {
           onDownload: () => handleEntityDownload(item.id, item.filename),
           onRemove: () => handleEntityRemove(item.id, item.name),
-          metaText: `${escapeHtml(item.filename)}${item.include_memory ? " · includes memory" : ""}`,
+          metaText: `${escapeHtml(item.filename)}${item.include_memory ? " · includes memory" : ""}${item.preserve_id ? " · unique id" : ""}`,
         }),
       );
     }

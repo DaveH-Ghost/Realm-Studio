@@ -105,6 +105,8 @@ def test_save_agent_with_memory_and_spawn(client):
     get_tpl = client.get("/api/entity-templates/shopkeeper").json()
     assert get_tpl["template"]["include_memory"] is True
     assert "memory" in get_tpl["template"]
+    assert get_tpl["template"].get("preserve_id") is False
+    assert "id" not in get_tpl["template"]
 
     spawn = client.post(
         "/api/entity-templates/shopkeeper/spawn",
@@ -117,6 +119,50 @@ def test_save_agent_with_memory_and_spawn(client):
     assert placed.id != agent.id
     assert "agent_player_01" in placed.memory.looked_at
 
+
+def test_save_unique_agent_preserves_id_and_rejects_duplicate(client):
+    agent = create_agent(
+        name="AffinityNpc",
+        position=(0, 1),
+        personality="Remembers faces.",
+        is_player=False,
+    )
+    original_id = agent.id
+    session = get_session()
+
+    save = client.post(
+        "/api/entity-templates/save-from-entity",
+        json={
+            "kind": "agent",
+            "entity_id": original_id,
+            "filename": "affinity-npc.json",
+            "preserve_id": True,
+            "include_memory": True,
+        },
+    )
+    assert save.status_code == 200
+    tpl = client.get("/api/entity-templates/affinity-npc").json()["template"]
+    assert tpl["preserve_id"] is True
+    assert tpl["id"] == original_id
+
+    conflict = client.post(
+        "/api/entity-templates/affinity-npc/spawn",
+        json={"position": [2, 2]},
+    )
+    assert conflict.status_code == 400
+    detail = conflict.json().get("detail") or conflict.json().get("message") or ""
+    assert "already exists" in str(detail)
+
+    assert session.delete_agent(original_id).ok
+    ok_spawn = client.post(
+        "/api/entity-templates/affinity-npc/spawn",
+        json={"position": [2, 2]},
+    )
+    assert ok_spawn.status_code == 200
+    body = ok_spawn.json()
+    assert body["ok"] is True
+    assert body["entity_id"] == original_id
+    assert session.get_agent(original_id) is not None
 
 def test_spawn_object_template_twice_new_ids(client):
     obj = create_object(name="Table", position=(0, 0), passive_description=".")

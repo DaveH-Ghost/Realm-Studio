@@ -2,7 +2,7 @@
 
 
 
-**CampAIgn RPG Studio 1.7.5** — GM host for [CampAIgn-RPG-Engine](https://github.com/DaveH-Ghost/CampAIgn-RPG-Engine) (`campaign-rpg-engine>=1.7.4`). Owns the world/session for authoring and play; players join via `/play/generic/` with a short-lived seat link.
+**CampAIgn RPG Studio 1.7.6** — GM host for [CampAIgn-RPG-Engine](https://github.com/DaveH-Ghost/CampAIgn-RPG-Engine) (`campaign-rpg-engine>=1.7.6`). Owns the world/session for authoring and play; players join via `/play/generic/` with a short-lived seat link.
 
 
 
@@ -61,8 +61,8 @@ uv run campaign-rpg-studio --no-browser
 
 2. Open the **firewall** for that port (or put **nginx/Caddy** in front with HTTPS).
 3. As GM, open Studio in your browser using the **public** address (`http://YOUR_DROPLET_IP:8765` or `https://your.domain`).
-4. Optional but recommended behind a reverse proxy: **Settings → Hosting / player links → Public base URL** (e.g. `https://your.domain`), or set `CAMPAIGN_STUDIO_PUBLIC_URL`. Join links then use that host instead of whatever is in the request.
-5. Right-click a player agent → **Copy player join link** → send that URL. Seats expire after about an hour (in-memory; restarting Studio invalidates them).
+4. Optional but recommended when players can’t use your browser’s address: **Settings → Hosting / player links → Public base URL** (e.g. `http://YOUR_SERVER_IP:8765`, or a domain if you have one), or set `CAMPAIGN_STUDIO_PUBLIC_URL`. Join links then use that host instead of whatever is in the request.
+5. Right-click a player agent → **Copy player join link** → send that URL. Seat lifetime defaults to **3 hours** (Settings → Hosting; **0** = never expire). Seats are in-memory — restarting Studio invalidates them.
 
 Notes:
 
@@ -92,9 +92,16 @@ uv run python -m backend.main
 
 
 
-Use `--no-browser` to skip opening the browser. Use `--host 0.0.0.0` (or `CAMPAIGN_STUDIO_HOST`) for remote players — see **Remote host** above.
+Use `--no-browser` to skip opening the browser. Use `--host 0.0.0.0` (or `CAMPAIGN_STUDIO_HOST`) for remote players — see **Remote host** above. Use `--reload` only when developing (auto-restart on file changes; off by default).
 
 
+
+## User manual
+
+Product-facing documentation for GMs and players lives in [`User Documents/`](User%20Documents/):
+
+- Markdown source, print HTML, and PDF: **CampAIgn RPG Studio — User Manual**
+- Regenerate with `User Documents/build-pdf.ps1`
 
 ## Prerequisites
 
@@ -106,7 +113,7 @@ Use `--no-browser` to skip opening the browser. Use `--host 0.0.0.0` (or `CAMPAI
 
 - Clone this repo from GitHub (Studio is not on PyPI)
 
-- Python package [`campaign-rpg-engine`](https://pypi.org/project/campaign-rpg-engine/) from PyPI (`>=1.7.4`) — installed by `uv sync`
+- Python package [`campaign-rpg-engine`](https://pypi.org/project/campaign-rpg-engine/) from PyPI (`>=1.7.6`) — installed by `uv sync`
 
 - **OpenRouter API key** for LLM turns (area edits work without it)
 

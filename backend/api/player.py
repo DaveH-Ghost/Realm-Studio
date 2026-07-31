@@ -32,8 +32,8 @@ def _seat_token_from_request(
 
 def _require_seat(
     token: Annotated[str, Depends(_seat_token_from_request)],
-) -> tuple[str, str, float]:
-    """Return ``(token, agent_id, expires_at)`` or raise 401."""
+) -> tuple[str, str, float | None]:
+    """Return ``(token, agent_id, expires_at)`` or raise 401. ``expires_at`` may be None."""
     record = resolve_seat(token)
     if record is None:
         raise HTTPException(status_code=401, detail="Invalid or expired seat token.")
@@ -47,7 +47,7 @@ def _require_seat(
 
 @router.get("/api/player/stream")
 async def player_stream(
-    seat: Annotated[tuple[str, str, float], Depends(_require_seat)],
+    seat: Annotated[tuple[str, str, float | None], Depends(_require_seat)],
 ):
     """SSE for seated player clients (auth via Bearer or ``?seat=``)."""
     del seat
@@ -90,7 +90,7 @@ def delete_seat(token: str) -> dict[str, object]:
 
 @router.get("/api/player/me")
 def get_player_me(
-    seat: Annotated[tuple[str, str, float], Depends(_require_seat)],
+    seat: Annotated[tuple[str, str, float | None], Depends(_require_seat)],
 ) -> dict[str, object]:
     _token, agent_id, expires_at = seat
     session = get_session_store().session
@@ -106,7 +106,7 @@ def get_player_me(
 
 @router.get("/api/player/view")
 def get_player_view(
-    seat: Annotated[tuple[str, str, float], Depends(_require_seat)],
+    seat: Annotated[tuple[str, str, float | None], Depends(_require_seat)],
 ) -> dict[str, object]:
     _token, agent_id, expires_at = seat
     session = get_session_store().session
@@ -120,7 +120,7 @@ def get_player_view(
 
 @router.get("/api/player/assist")
 def get_player_assist(
-    seat: Annotated[tuple[str, str, float], Depends(_require_seat)],
+    seat: Annotated[tuple[str, str, float | None], Depends(_require_seat)],
 ) -> dict[str, object]:
     _token, agent_id, _expires = seat
     session = get_session_store().session
@@ -138,7 +138,7 @@ def get_player_assist(
 @router.post("/api/player/turn")
 def post_player_turn(
     body: PlayerTurnRequest,
-    seat: Annotated[tuple[str, str, float], Depends(_require_seat)],
+    seat: Annotated[tuple[str, str, float | None], Depends(_require_seat)],
 ) -> dict[str, object]:
     _token, agent_id, _expires = seat
     session = get_session_store().session

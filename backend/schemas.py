@@ -84,6 +84,7 @@ class LlmSettingsRequest(BaseModel):
 
 class HostingSettingsRequest(BaseModel):
     public_base_url: str | None = None
+    seat_ttl_hours: int | None = Field(default=None, ge=0, le=24)
 
 
 class EntityPrivateDataRequest(BaseModel):
@@ -96,6 +97,7 @@ class EntityTemplateSaveRequest(BaseModel):
     entity_id: str = Field(min_length=1)
     filename: str = Field(min_length=1)
     include_memory: bool = False
+    preserve_id: bool = False
 
 
 class EntityTemplateSpawnRequest(BaseModel):
@@ -176,7 +178,8 @@ class ReorderDecorationRequest(BaseModel):
 
 class CreateSeatRequest(BaseModel):
     agent_id: str = Field(min_length=1)
-    ttl_seconds: int | None = Field(default=None, ge=60, le=86400)
+    # None = Settings default. 0 = never expires. Otherwise clamped 60s…24h.
+    ttl_seconds: int | None = Field(default=None, ge=0, le=86400)
 
 
 class PlayerTurnRequest(BaseModel):

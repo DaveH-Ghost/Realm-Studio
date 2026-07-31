@@ -30,6 +30,10 @@ frontend/assets/*
 entity_templates/*
 !entity_templates/.gitkeep
 
+# Area template library (local only — keep .gitkeep)
+area_templates/*
+!area_templates/.gitkeep
+
 # IDEs & OS
 .idea/
 .vscode/

@@ -2,6 +2,35 @@
   box-sizing: border-box;
 }
 
+/* Dark scrollbars (Firefox + Chromium) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4a4a58 #1f1f2a;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #1f1f2a;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #4a4a58;
+  border-radius: 6px;
+  border: 2px solid #1f1f2a;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #5c5c6e;
+}
+
+*::-webkit-scrollbar-corner {
+  background: #1f1f2a;
+}
+
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
@@ -18,7 +47,7 @@ body {
 header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem 1.25rem;
   margin-bottom: 0.75rem;
   flex-shrink: 0;
@@ -63,7 +92,65 @@ h2 {
 }
 
 .settings-modal {
-  max-width: 28rem;
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.settings-modal > .modal-heading {
+  flex: 0 0 auto;
+}
+
+.settings-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.85rem;
+  margin-right: 0.15rem;
+}
+
+.settings-hint-top {
+  margin-bottom: 0.85rem;
+}
+
+.settings-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 0 1.5rem;
+  align-items: start;
+}
+
+.settings-columns > .settings-section {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.settings-columns > .settings-section + .settings-section {
+  padding-left: 1.5rem;
+  border-left: 1px solid #3a3a48;
+}
+
+@media (max-width: 720px) {
+  .settings-columns {
+    grid-template-columns: 1fr;
+    gap: 1.15rem 0;
+  }
+
+  .settings-columns > .settings-section + .settings-section {
+    padding-left: 0;
+    padding-top: 1rem;
+    border-left: none;
+    border-top: 1px solid #3a3a48;
+  }
+}
+
+.settings-modal > .modal-error,
+.settings-modal > .modal-cancel {
+  flex: 0 0 auto;
 }
 
 .settings-section {
@@ -151,7 +238,8 @@ button:hover {
 
 .run-turn-wrap {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
 }
 
 .run-turn-hint {
@@ -1166,7 +1254,7 @@ textarea.player-turn-control {
   min-height: 12rem;
   max-height: calc(85vh - 7rem);
   overflow: auto;
-  padding: 0.65rem 0.75rem;
+  padding: 0.65rem 0.95rem 0.65rem 0.75rem;
   border: 1px solid #3a3a48;
   border-radius: 4px;
   background: #121218;
@@ -1523,6 +1611,8 @@ textarea.player-turn-control {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-right: 0.85rem;
+  margin-right: 0.15rem;
 }
 
 .modal {
@@ -1531,6 +1621,18 @@ textarea.player-turn-control {
   background: #222228;
   border: 1px solid #484858;
   border-radius: 8px;
+}
+
+.modal.settings-modal {
+  width: min(100%, 52rem);
+  max-width: 52rem;
+}
+
+@media (max-width: 720px) {
+  .modal.settings-modal {
+    width: min(100%, 28rem);
+    max-width: 28rem;
+  }
 }
 
 .modal-heading {
@@ -2142,6 +2244,20 @@ textarea.player-turn-control {
   flex-shrink: 0;
 }
 
+.lorebooks-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.lorebooks-header-intro {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
 .lorebooks-header h2 {
   margin: 0 0 0.35rem;
 }
@@ -2149,7 +2265,43 @@ textarea.player-turn-control {
 .lorebooks-hint {
   color: #a8a8b8;
   font-size: 0.85rem;
-  margin: 0 0 1rem;
+  margin: 0;
+  max-width: 36rem;
+  line-height: 1.4;
+}
+
+.lorebooks-prompt-warning {
+  flex: 0 1 22rem;
+  max-width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #8a6a2e;
+  border-radius: 6px;
+  background: #2a2418;
+  box-shadow: inset 0 0 0 1px rgba(232, 176, 80, 0.12);
+}
+
+.lorebooks-prompt-warning.hidden {
+  display: none;
+}
+
+.lorebooks-prompt-warning-title {
+  display: block;
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f0c56a;
+}
+
+.lorebooks-prompt-warning-body {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #d8c8a0;
+}
+
+.lorebooks-prompt-warning-body .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
 }
 
 .lorebooks-toolbar {

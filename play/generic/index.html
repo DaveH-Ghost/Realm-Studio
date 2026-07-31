@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>CampAIgn — Play</title>
-  <link rel="stylesheet" href="/static/styles.css?v=1.7.5f" />
-  <link rel="stylesheet" href="/play/generic/assets/styles.css?v=1.7.5f" />
+  <link rel="stylesheet" href="/static/styles.css?v=1.7.6" />
+  <link rel="stylesheet" href="/play/generic/assets/styles.css?v=1.7.6" />
 </head>
 <body class="play-client">
   <header class="play-header">
@@ -121,7 +121,7 @@
   <div id="toast" class="toast hidden" role="status"></div>
 
   <script type="module">
-    const bust = "1.7.5f";
+    const bust = "1.7.6";
     import(`/play/generic/assets/app.js?v=${bust}`).catch((err) => {
       const status = document.getElementById("play-status");
       if (status) status.textContent = `JS failed: ${err?.message || err}`;

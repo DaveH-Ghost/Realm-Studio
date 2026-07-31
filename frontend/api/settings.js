@@ -55,11 +55,18 @@ export async function getHostingSettings() {
   return res.json();
 }
 
-export async function putHostingSettings({ public_base_url }) {
+export async function putHostingSettings({ public_base_url, seat_ttl_hours } = {}) {
+  const body = {};
+  if (public_base_url !== undefined) {
+    body.public_base_url = public_base_url;
+  }
+  if (seat_ttl_hours !== undefined && seat_ttl_hours !== null) {
+    body.seat_ttl_hours = Number(seat_ttl_hours);
+  }
   const res = await fetch("/api/settings/hosting", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ public_base_url }),
+    body: JSON.stringify(body),
   });
   const data = await res.json();
   if (!res.ok) {

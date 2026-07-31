@@ -10,6 +10,10 @@ from typing import Any
 _revision = 0
 _lock = threading.Lock()
 _subscribers: list[queue.Queue["SessionPush"]] = []
+_shutdown = threading.Event()
+
+# Sentinel event: SSE generators exit so Ctrl+C need not force-cancel streams.
+SHUTDOWN_EVENT = "__shutdown__"
 
 
 @dataclass(frozen=True)
@@ -24,6 +28,26 @@ class SessionPush:
 def current_revision() -> int:
     with _lock:
         return _revision
+
+
+def begin_sse_shutdown() -> None:
+    """Wake all SSE waiters so streams can close before uvicorn cancels them."""
+    _shutdown.set()
+    sentinel = SessionPush(revision=-1, event=SHUTDOWN_EVENT)
+    with _lock:
+        subscribers = list(_subscribers)
+    for sub in subscribers:
+        try:
+            sub.put_nowait(sentinel)
+        except queue.Full:
+            try:
+                sub.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                sub.put_nowait(sentinel)
+            except queue.Full:
+                pass
 
 
 def _publish(event: str, data: dict[str, Any] | None = None) -> SessionPush:
@@ -80,7 +104,10 @@ def subscribe() -> queue.Queue[SessionPush]:
     sub: queue.Queue[SessionPush] = queue.Queue(maxsize=8)
     with _lock:
         _subscribers.append(sub)
-        sub.put_nowait(SessionPush(revision=_revision, event="change"))
+        if _shutdown.is_set():
+            sub.put_nowait(SessionPush(revision=-1, event=SHUTDOWN_EVENT))
+        else:
+            sub.put_nowait(SessionPush(revision=_revision, event="change"))
     return sub
 
 
@@ -92,9 +119,13 @@ def unsubscribe(sub: queue.Queue[SessionPush]) -> None:
 
 def wait_push(sub: queue.Queue[SessionPush], timeout: float) -> SessionPush | None:
     """Block until a push arrives, or return None on timeout (keepalive)."""
+    if _shutdown.is_set():
+        return SessionPush(revision=-1, event=SHUTDOWN_EVENT)
     try:
         return sub.get(timeout=timeout)
     except queue.Empty:
+        if _shutdown.is_set():
+            return SessionPush(revision=-1, event=SHUTDOWN_EVENT)
         return None
 
 
@@ -107,6 +138,7 @@ def wait_revision(sub: queue.Queue[SessionPush], timeout: float) -> int | None:
 def reset_session_events_for_tests() -> None:
     """Clear subscribers and revision (tests only)."""
     global _revision
+    _shutdown.clear()
     with _lock:
         _revision = 0
         _subscribers.clear()

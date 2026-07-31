@@ -23,7 +23,7 @@
 
     <h1>CampAIgn RPG Studio</h1>
 
-    <p class="subtitle" id="app-subtitle">V1.7.5 — CampAIgn RPG Studio</p>
+    <p class="subtitle" id="app-subtitle">V1.7.6 — CampAIgn RPG Studio</p>
 
     <label class="active-area-label">
 
@@ -38,7 +38,7 @@
       <button type="button" id="edit-area" class="area-manage-btn" title="Edit the active area">Edit</button>
       <button type="button" id="save-area-template" class="area-manage-btn" title="Save the active area as a reusable template">Save…</button>
       <button type="button" id="load-area-template" class="area-manage-btn" title="Load an area template into a new or existing area">Load…</button>
-      <button type="button" id="delete-area" class="area-manage-btn area-manage-btn--danger" title="Delete the active area (must be empty)">Del</button>
+      <button type="button" id="delete-area" class="area-manage-btn area-manage-btn--danger" title="Delete the active area (clears objects and agents first)">Del</button>
     </span>
 
     <label class="active-agent-label">
@@ -506,8 +506,23 @@
       <div class="lorebooks-layout">
       <div class="lorebooks-main">
       <header class="lorebooks-header">
-        <h2>Lorebooks</h2>
-        <p class="lorebooks-hint">Load a JSON lorebook, create a blank one, or try the demo. Edit entries here; add a lorebook slot in Prompt layout (Main tab) to inject matched text.</p>
+        <div class="lorebooks-header-top">
+          <div class="lorebooks-header-intro">
+            <h2>Lorebooks</h2>
+            <p class="lorebooks-hint">Load a JSON lorebook, create a blank one, or try the demo. Edit entries here; add a lorebook slot in Prompt layout (Main tab) to inject matched text.</p>
+          </div>
+          <div
+            id="lorebooks-prompt-warning"
+            class="lorebooks-prompt-warning hidden"
+            role="status"
+            aria-live="polite"
+          >
+            <strong class="lorebooks-prompt-warning-title">Not wired into the prompt</strong>
+            <p class="lorebooks-prompt-warning-body">
+              No <span class="mono">lorebook</span> slot is in Prompt layout, so matched entries will not reach the model. On the Main tab, open Prompt layout, add a Dynamic slot → lorebook, pick a book, then Save layout.
+            </p>
+          </div>
+        </div>
         <div class="lorebooks-toolbar">
           <input type="file" id="lorebook-upload-input" accept=".json,application/json" />
           <button type="button" id="lorebook-upload-btn" class="settings-action-btn">Load lorebook</button>
@@ -659,12 +674,14 @@
 
       <h2 id="settings-title" class="modal-heading">Settings</h2>
 
+      <div class="settings-modal-body">
+      <p class="settings-hint settings-hint-top">
+        Changes apply to this Studio process only (not saved to disk). For a permanent
+        setup, use <code>.env</code> — see <code>.env.example</code>.
+      </p>
+      <div class="settings-columns">
       <section class="settings-section">
-        <h3 class="settings-subheading">LLM (in-memory only)</h3>
-        <p class="settings-hint">
-          Applies to this Studio process only (not saved to disk). For a permanent setup,
-          use <code>.env</code> — see <code>.env.example</code> for OpenRouter and Featherless.
-        </p>
+        <h3 class="settings-subheading">LLM</h3>
         <label class="settings-field">
           <span>Provider</span>
           <select id="settings-provider">
@@ -694,33 +711,34 @@
           <span>Concurrent LLM calls</span>
         </label>
         <p class="settings-hint">
-          Uncheck for providers with one-at-a-time limits (e.g. Featherless Premium + DeepSeek).
-          Memory consolidations finish before the turn returns; affinity Call A then Call B run in sequence.
+          Uncheck for one-at-a-time providers (e.g. Featherless Premium + DeepSeek).
         </p>
         <button type="button" id="settings-llm-save" class="settings-action-btn">Apply LLM settings</button>
       </section>
 
       <section class="settings-section">
         <h3 class="settings-subheading">Hosting / player links</h3>
-        <p class="settings-hint">
-          Local testing stays on <code>127.0.0.1</code>. For a VPS/droplet, start with
-          <code>--host 0.0.0.0</code> and set a public base URL so Copied join links use your
-          reachable address (especially behind HTTPS / nginx).
-        </p>
         <p id="settings-listen-status" class="settings-key-status"></p>
         <label class="settings-field">
-          <span>Public base URL (optional)</span>
+          <span>Player seat lifetime (hours)</span>
           <input
-            type="url"
-            id="settings-public-base-url"
-            placeholder="https://campaign.example.com"
-            autocomplete="off"
+            type="number"
+            id="settings-seat-ttl-hours"
+            min="0"
+            max="24"
+            step="1"
+            value="3"
           />
         </label>
-        <p id="settings-join-hint" class="settings-hint"></p>
+        <p id="settings-seat-ttl-hint" class="settings-hint">
+          Default 3 hours. Set to 0 so seats never expire (until Studio restarts).
+          Applies to newly copied join links.
+        </p>
         <p id="settings-remote-hint" class="settings-hint"></p>
         <button type="button" id="settings-hosting-save" class="settings-action-btn">Apply hosting settings</button>
       </section>
+      </div>
+      </div>
 
       <p id="settings-error" class="modal-error" aria-live="polite"></p>
 

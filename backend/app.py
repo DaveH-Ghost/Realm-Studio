@@ -17,13 +17,17 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.api import register_routers
 from backend.frontend_assets import render_index_html
+from backend.http_middleware import (
+    FrontendCacheHeadersMiddleware,
+    PublishApiMutationsMiddleware,
+)
 from backend.plugin_upload import load_all_plugins
 from backend.version import studio_version
 
 _STUDIO_DIR = Path(__file__).resolve().parent.parent
 _FRONTEND_DIR = _STUDIO_DIR / "frontend"
 _PLAY_GENERIC_DIR = _STUDIO_DIR / "play" / "generic"
-# Sibling engine checkout (co-dev); optional for uvicorn reload.
+# Sibling engine checkout (co-dev); watched only when --reload is passed.
 _ENGINE_ROOT = _STUDIO_DIR.parent / "CampAIgn-RPG-Engine"
 
 
@@ -63,21 +67,9 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-
-    @app.middleware("http")
-    async def publish_api_mutations(request, call_next):
-        response = await call_next(request)
-        path = request.url.path
-        if (
-            request.method in {"POST", "PUT", "PATCH", "DELETE"}
-            and path.startswith("/api/")
-            and "/stream" not in path
-            and response.status_code < 400
-        ):
-            from backend.session_events import publish_session_changed
-
-            publish_session_changed()
-        return response
+    # Pure ASGI — BaseHTTPMiddleware breaks StreamingResponse / SSE on Ctrl+C.
+    app.add_middleware(PublishApiMutationsMiddleware)
+    app.add_middleware(FrontendCacheHeadersMiddleware)
 
     register_routers(app)
 
@@ -85,21 +77,6 @@ def create_app() -> FastAPI:
         "Cache-Control": "no-store, no-cache, must-revalidate",
         "Pragma": "no-cache",
     }
-
-    @app.middleware("http")
-    async def frontend_cache_headers(request, call_next):
-        """Never let browsers keep stale Studio/play shells or modules."""
-        response = await call_next(request)
-        path = request.url.path
-        if path == "/" or path.endswith(".html"):
-            response.headers.update(_NO_STORE)
-        elif path.endswith((".js", ".mjs", ".css")) and (
-            path.startswith("/static/") or path.startswith("/play/generic/assets/")
-        ):
-            # no-store: Firefox module cache ignores weaker no-cache in private windows.
-            response.headers["Cache-Control"] = "no-store, must-revalidate"
-            response.headers["Pragma"] = "no-cache"
-        return response
 
     @app.get("/")
     def index() -> HTMLResponse:
@@ -155,6 +132,11 @@ def main() -> None:
         action="store_true",
         help="Do not open the default browser on startup",
     )
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="Auto-restart when Studio (or a sibling engine checkout) files change",
+    )
     args = parser.parse_args()
 
     host = (args.host or "").strip() or listen_host()
@@ -176,18 +158,42 @@ def main() -> None:
     if not args.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(open_url)).start()
 
-    reload_dirs = [str(_STUDIO_DIR)]
-    if _ENGINE_ROOT.is_dir():
-        reload_dirs.append(str(_ENGINE_ROOT))
+    run_kwargs: dict = {
+        "app": "backend.app:app",
+        "host": host,
+        "port": port,
+        # Wake SSE on SIGINT first (see handle_exit below). A short grace period
+        # lets streams close cleanly so uvicorn does not force-cancel them.
+        "timeout_graceful_shutdown": 2,
+    }
+    if args.reload:
+        reload_dirs = [str(_STUDIO_DIR)]
+        if _ENGINE_ROOT.is_dir():
+            reload_dirs.append(str(_ENGINE_ROOT))
+        run_kwargs.update(
+            reload=True,
+            reload_dirs=reload_dirs,
+            reload_excludes=[".custom_plugins/*"],
+        )
+        uvicorn.run(**run_kwargs)
+        return
 
-    uvicorn.run(
-        "backend.app:app",
-        host=host,
-        port=port,
-        reload=True,
-        reload_dirs=reload_dirs,
-        reload_excludes=[".custom_plugins/*"],
-    )
+    config = uvicorn.Config(**run_kwargs)
+    server = uvicorn.Server(config)
+    previous_handle_exit = server.handle_exit
+
+    def handle_exit(sig: int | None, frame: object | None) -> None:
+        from backend.session_events import begin_sse_shutdown
+
+        begin_sse_shutdown()
+        previous_handle_exit(sig, frame)
+
+    server.handle_exit = handle_exit  # type: ignore[method-assign]
+    try:
+        server.run()
+    except KeyboardInterrupt:
+        # Windows asyncio re-raises KeyboardInterrupt after a clean SIGINT shutdown.
+        pass
 
 
 if __name__ == "__main__":

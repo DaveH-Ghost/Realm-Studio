@@ -39,6 +39,7 @@ import {
 } from "./api.js";
 import { isSceneEditMode } from "./decorations.js";
 import { CELL_SIZE } from "./gridViewport.js";
+import { bindBackdropDismiss } from "./modalDismiss.js";
 import { initObjectActions, openManageObjectActionsModal } from "./objectActions.js";
 import { loadPlayerTurnVerbCatalog, playerTurnFieldDefs } from "./playerTurnPanel.js";
 import {
@@ -89,8 +90,8 @@ export function initUi({ getSnapshotFn, onStateChangedFn, onRunAgentTurnFn, getC
   document.getElementById("modal-cancel").addEventListener("click", () => {
     void dismissModal();
   });
-  document.getElementById("modal-backdrop").addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) void dismissModal();
+  bindBackdropDismiss(modalBackdrop, () => {
+    void dismissModal();
   });
   document.addEventListener("click", () => hideMenu());
   document.addEventListener("keydown", (e) => {
@@ -1600,7 +1601,10 @@ export async function openDeleteAreaModal() {
     showToast("No active area selected.", true);
     return;
   }
-  if (!window.confirm(`Delete area "${areaId}"? It must be empty (no agents or objects).`)) {
+  if (!window.confirm(
+    `Delete area "${areaId}"? Objects and agents in this area will be removed first. ` +
+      `This fails if it would delete the last agent in the session.`,
+  )) {
     return;
   }
   try {
@@ -1653,10 +1657,20 @@ async function openSaveEntityModal(kind, entity) {
       value: false,
       group: "basic",
     });
+    fields.push({
+      name: "preserveId",
+      label: "Is this agent unique? (Save ID)",
+      type: "checkbox",
+      value: false,
+      group: "basic",
+    });
   }
   fields.push({
     type: "context",
-    text: "Templates omit entity id and position. Save to the Studio library for quick reuse, or download a JSON file to your computer.",
+    text:
+      kind === "agent"
+        ? "Templates omit position. Uncheck unique to assign a new id on load. Unique agents keep their id (needed for affinity memory); loading fails if that id already exists."
+        : "Templates omit entity id and position. Save to the Studio library for quick reuse, or download a JSON file to your computer.",
     group: "basic",
   });
 
@@ -1670,6 +1684,7 @@ async function openSaveEntityModal(kind, entity) {
             entityId: entity.id,
             filename: data.filename,
             includeMemory: Boolean(data.includeMemory),
+            preserveId: Boolean(data.preserveId),
           });
           showToast(result.message || "Template saved.", false);
         },
@@ -1682,6 +1697,7 @@ async function openSaveEntityModal(kind, entity) {
             entityId: entity.id,
             filename: data.filename,
             includeMemory: Boolean(data.includeMemory),
+            preserveId: Boolean(data.preserveId),
           });
           showToast(`Saved ${filename}`, false);
         },

@@ -6,6 +6,7 @@ import {
   putHostingSettings,
   putLlmSettings,
 } from "./api.js";
+import { bindBackdropDismiss } from "./modalDismiss.js";
 
 /** DeepSeek V4 Flash — different catalog ids per provider. */
 const DEEPSEEK_V4_FLASH = {
@@ -42,9 +43,9 @@ export function initSettings({ showToastFn, onSettingsAppliedFn }) {
   const warningPercentInput = document.getElementById("settings-input-warning-percent");
   const concurrentLlmInput = document.getElementById("settings-concurrent-llm");
   const llmSaveBtn = document.getElementById("settings-llm-save");
-  const publicBaseInput = document.getElementById("settings-public-base-url");
+  const seatTtlInput = document.getElementById("settings-seat-ttl-hours");
+  const seatTtlHint = document.getElementById("settings-seat-ttl-hint");
   const listenStatus = document.getElementById("settings-listen-status");
-  const joinHint = document.getElementById("settings-join-hint");
   const remoteHint = document.getElementById("settings-remote-hint");
   const hostingSaveBtn = document.getElementById("settings-hosting-save");
   const errorEl = document.getElementById("settings-error");
@@ -100,11 +101,17 @@ export function initSettings({ showToastFn, onSettingsAppliedFn }) {
   }
 
   function applyHostingToForm(data) {
-    if (publicBaseInput) publicBaseInput.value = data.public_base_url || "";
+    if (seatTtlInput) {
+      const hours =
+        data.seat_ttl_hours ?? data.seat_ttl_hours_default ?? 3;
+      seatTtlInput.value = String(hours);
+    }
+    if (seatTtlHint && data.seat_ttl_hint) {
+      seatTtlHint.textContent = data.seat_ttl_hint;
+    }
     if (listenStatus) {
       listenStatus.textContent = `Listening on ${data.listen_host}:${data.listen_port} (set via --host / --port or env; restart to change).`;
     }
-    if (joinHint) joinHint.textContent = data.join_link_hint || "";
     if (remoteHint) remoteHint.textContent = data.remote_hint || "";
   }
 
@@ -132,9 +139,7 @@ export function initSettings({ showToastFn, onSettingsAppliedFn }) {
   });
 
   closeBtn?.addEventListener("click", closeSettings);
-  backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) closeSettings();
-  });
+  bindBackdropDismiss(backdrop, closeSettings);
 
   providerSelect?.addEventListener("change", () => {
     const nextProvider = providerSelect.value;
@@ -177,18 +182,18 @@ export function initSettings({ showToastFn, onSettingsAppliedFn }) {
     setError("");
     try {
       const data = await putHostingSettings({
-        public_base_url: publicBaseInput?.value?.trim() || "",
+        seat_ttl_hours: Number(seatTtlInput?.value ?? 3),
       });
       if (data.ok === false) {
         setError(data.message || "Failed to apply hosting settings.");
         return;
       }
       applyHostingToForm(data);
-      showToastFn(
-        data.public_base_url
-          ? "Public base URL applied (this session only)."
-          : "Public base URL cleared (join links use browser address).",
-      );
+      const ttlNote =
+        data.seat_ttl_hours === 0
+          ? "Seats never expire (until restart)."
+          : `New seats last ${data.seat_ttl_hours} hour${data.seat_ttl_hours === 1 ? "" : "s"}.`;
+      showToastFn(`Seat lifetime updated (this session only). ${ttlNote}`);
     } catch (err) {
       setError(String(err.message || err));
     }

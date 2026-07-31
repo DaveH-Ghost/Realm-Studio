@@ -73,6 +73,7 @@ def save_entity_template_route(body: EntityTemplateSaveRequest) -> dict[str, obj
         entity_id=body.entity_id,
         filename=body.filename,
         include_memory=body.include_memory,
+        preserve_id=body.preserve_id,
     )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result.get("message", "Save failed"))
@@ -87,6 +88,7 @@ def export_entity_template_route(body: EntityTemplateSaveRequest) -> Response:
         entity_id=body.entity_id,
         filename=body.filename,
         include_memory=body.include_memory,
+        preserve_id=body.preserve_id,
     )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result.get("message", "Export failed"))
