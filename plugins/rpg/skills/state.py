@@ -1,8 +1,8 @@
-"""Skills plugin enablement and private_data key."""
+"""Skills enablement and private_data key (RPG plugin domain)."""
 
 from __future__ import annotations
 
-PLUGIN_ID = "skills"
+RPG_PLUGIN_ID = "rpg"
 _STUDIO_PLUGINS_KEY = "_studio_plugins"
 PRIVATE_KEY = "skills_plugin"
 
@@ -10,4 +10,4 @@ PRIVATE_KEY = "skills_plugin"
 def plugin_enabled(session) -> bool:
     raw = session.extensions.get(_STUDIO_PLUGINS_KEY) or {}
     enabled = raw.get("enabled") or []
-    return PLUGIN_ID in enabled
+    return RPG_PLUGIN_ID in enabled

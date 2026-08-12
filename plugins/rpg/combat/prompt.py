@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import sys
 
-state = sys.modules["studio_plugin_combat.state"]
-sheet = sys.modules["studio_plugin_combat.sheet"]
-equip = sys.modules["studio_plugin_combat.equip"]
-attack = sys.modules["studio_plugin_combat.attack"]
+state = sys.modules["studio_plugin_rpg.combat.state"]
+sheet = sys.modules["studio_plugin_rpg.combat.sheet"]
+equip = sys.modules["studio_plugin_rpg.combat.equip"]
+attack = sys.modules["studio_plugin_rpg.combat.attack"]
 
 
 def format_combat_prompt(session, agent) -> str:
@@ -40,8 +40,8 @@ def format_combat_prompt(session, agent) -> str:
     if weapon:
         item_id = weapon.get("item_id")
         verbs: list[str] = []
-        handlers = sys.modules.get("studio_plugin_combat.handlers")
-        inv = sys.modules.get("studio_plugin_inventory.state")
+        handlers = sys.modules.get("studio_plugin_rpg.combat.handlers")
+        inv = sys.modules.get("studio_plugin_rpg.inventory.state")
         item = None
         if inv is not None and item_id:
             items, index = inv.find_item(session, agent.id, str(item_id))

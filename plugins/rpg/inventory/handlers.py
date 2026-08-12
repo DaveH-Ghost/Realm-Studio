@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-state = sys.modules["studio_plugin_inventory.state"]
+state = sys.modules["studio_plugin_rpg.inventory.state"]
 
 _HANDLER_CONSUME = "inventory_consume"
 

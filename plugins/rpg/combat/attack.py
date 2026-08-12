@@ -9,10 +9,10 @@ from typing import Any
 from campaign_rpg_engine.action_outcome import ActionOutcome
 from campaign_rpg_engine.grid import chebyshev_distance
 
-state = sys.modules["studio_plugin_combat.state"]
-sheet = sys.modules["studio_plugin_combat.sheet"]
-dice = sys.modules["studio_plugin_combat.dice"]
-equip = sys.modules["studio_plugin_combat.equip"]
+state = sys.modules["studio_plugin_rpg.combat.state"]
+sheet = sys.modules["studio_plugin_rpg.combat.sheet"]
+dice = sys.modules["studio_plugin_rpg.combat.dice"]
+equip = sys.modules["studio_plugin_rpg.combat.equip"]
 
 _REGISTERED_ATTACK_VERBS: set[str] = set()
 _ATTACK_CTX = None
@@ -22,8 +22,8 @@ _deferred_downed_events: list[tuple[int, str]] = []
 
 
 def _skills_sheet(agent) -> dict[str, Any]:
-    skills_sheet = sys.modules.get("studio_plugin_skills.sheet")
-    skills_dice = sys.modules.get("studio_plugin_skills.dice")
+    skills_sheet = sys.modules.get("studio_plugin_rpg.skills.sheet")
+    skills_dice = sys.modules.get("studio_plugin_rpg.skills.dice")
     if skills_sheet is not None:
         return skills_sheet.get_sheet(agent)
     if skills_dice is not None:
@@ -35,7 +35,7 @@ def _skills_sheet(agent) -> dict[str, Any]:
 
 
 def _stat_mod(stats: dict[str, int], stat: str) -> int:
-    skills_dice = sys.modules.get("studio_plugin_skills.dice")
+    skills_dice = sys.modules.get("studio_plugin_rpg.skills.dice")
     score = int(stats.get(stat, 10))
     if skills_dice is not None:
         return skills_dice.stat_modifier(score)
@@ -54,7 +54,7 @@ def agent_in_initiative(session, agent_id: str) -> bool:
 def can_attack(session, agent_id: str) -> str | None:
     """Return an error message if *agent_id* cannot attack, else None."""
     if not state.plugin_enabled(session):
-        return "Combat plugin is not enabled."
+        return "RPG plugin is not enabled."
     if not state.combat_active(session):
         return "You cannot attack outside of combat."
     if not agent_in_initiative(session, agent_id):
@@ -100,7 +100,7 @@ def _equipped_weapon_item(session, agent) -> dict[str, Any] | None:
     item_id = profile.get("item_id")
     if not item_id:
         return None
-    inv = sys.modules.get("studio_plugin_inventory.state")
+    inv = sys.modules.get("studio_plugin_rpg.inventory.state")
     if inv is None:
         return None
     items, index = inv.find_item(session, agent.id, str(item_id))
@@ -113,7 +113,7 @@ def weapon_verbs_for_agent(session, agent) -> list[str]:
     """Allowed attack verb names for the agent's current weapon (or unarmed)."""
     if equip.get_equipped_weapon(session, agent) is None:
         return [sheet.UNARMED_ACTION]
-    handlers = sys.modules.get("studio_plugin_combat.handlers")
+    handlers = sys.modules.get("studio_plugin_rpg.combat.handlers")
     item = _equipped_weapon_item(session, agent)
     profile = attack_profile_for_agent(session, agent)
     if handlers is None:
@@ -180,11 +180,11 @@ def register_known_attack_verbs(ctx, session=None) -> None:
     ensure_attack_verb(ctx, sheet.UNARMED_ACTION)
     if session is None:
         return
-    inv = sys.modules.get("studio_plugin_inventory.state")
+    inv = sys.modules.get("studio_plugin_rpg.inventory.state")
     if inv is None:
         return
-    handlers = sys.modules.get("studio_plugin_combat.handlers")
-    serialization = sys.modules.get("studio_plugin_inventory.serialization")
+    handlers = sys.modules.get("studio_plugin_rpg.combat.handlers")
+    serialization = sys.modules.get("studio_plugin_rpg.inventory.serialization")
     ext = inv.ensure_inventory_state(session)
     for agent_id, items in (ext.get("by_agent") or {}).items():
         del agent_id
@@ -211,7 +211,7 @@ def start_combat(session) -> dict[str, Any]:
     from backend.initiative import get_initiative_state, initiative_enabled
 
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Combat plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     if not initiative_enabled(session):
         return {
             "ok": False,
@@ -252,7 +252,7 @@ def start_combat(session) -> dict[str, Any]:
 
 def end_combat(session) -> dict[str, Any]:
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Combat plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     state.set_combat_active(session, False)
     emit = session.emit_area_event("[Combat End] Combat is over.")
     if not emit.ok:
@@ -425,11 +425,11 @@ def resolve_attack(
 
     weapon_name = profile.get("name") or action_name
     attack_bonus = mod + accuracy
-    handlers = sys.modules.get("studio_plugin_combat.handlers")
+    handlers = sys.modules.get("studio_plugin_rpg.combat.handlers")
 
     combat_action = None
     if handlers is not None and action_name != sheet.UNARMED_ACTION:
-        inv = sys.modules.get("studio_plugin_inventory.state")
+        inv = sys.modules.get("studio_plugin_rpg.inventory.state")
         item = None
         item_id = profile.get("item_id")
         if inv is not None and item_id:

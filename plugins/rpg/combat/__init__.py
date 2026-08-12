@@ -11,7 +11,7 @@ _PLUGIN_DIR = Path(__file__).resolve().parent
 
 
 def _import_plugin_module(relative_name: str):
-    qualified = f"studio_plugin_combat.{relative_name}"
+    qualified = f"studio_plugin_rpg.combat.{relative_name}"
     if qualified in sys.modules:
         return sys.modules[qualified]
     path = _PLUGIN_DIR / f"{relative_name}.py"
@@ -33,12 +33,13 @@ prompt = _import_plugin_module("prompt")
 handlers = _import_plugin_module("handlers")
 form_section = _import_plugin_module("form_section")
 
-PLUGIN_ID = state.PLUGIN_ID
+PLUGIN_ID = state.RPG_PLUGIN_ID
 PLUGIN_LABEL = "Combat"
 PLUGIN_VERSION = "1"
 PLUGIN_DESCRIPTION = (
     "Turn-based combat with equippable weapons/armor, HP/AC, and attack verbs. "
-    "Soft-requires Inventory + Skills. Start combat only with initiative enabled; "
+    "Part of the RPG plugin (with Inventory and Skills). "
+    "Start combat only with initiative enabled; "
     "place the combat prompt block below inventory. Unarmed: range 1, STR, 1d4. "
     "Mark weapons/armor under object Edit → Plugins (stats only); "
     "add Manage action combat_attack for each attack verb and hit/miss text."
@@ -137,7 +138,7 @@ def _build_panel(session):
                 ],
             },
         )
-        inv = sys.modules.get("studio_plugin_inventory.state")
+        inv = sys.modules.get("studio_plugin_rpg.inventory.state")
         if inv is not None and inv.plugin_enabled(session):
             gear_rows: list[dict[str, Any]] = []
             for item in inv.agent_items(session, agent.id):
@@ -217,7 +218,7 @@ def _end_combat_action(session, params: dict[str, Any]) -> dict[str, Any]:
 
 def _set_max_hp_action(session, params: dict[str, Any]) -> dict[str, Any]:
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Combat plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     agent = session.get_active_agent()
     if agent is None:
         return {"ok": False, "message": "No active agent."}
@@ -251,7 +252,7 @@ def _panel_outcome(result) -> dict[str, Any]:
 
 def _equip_item_action(session, params: dict[str, Any]) -> dict[str, Any]:
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Combat plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     agent = session.get_active_agent()
     if agent is None:
         return {"ok": False, "message": "No active agent — select the NPC first."}
@@ -263,7 +264,7 @@ def _equip_item_action(session, params: dict[str, Any]) -> dict[str, Any]:
 
 def _unequip_item_action(session, params: dict[str, Any]) -> dict[str, Any]:
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Combat plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     agent = session.get_active_agent()
     if agent is None:
         return {"ok": False, "message": "No active agent — select the NPC first."}
@@ -284,7 +285,7 @@ def _player_turn_assist(session):
         return []
 
     rows: list[dict[str, Any]] = []
-    inv = sys.modules.get("studio_plugin_inventory.state")
+    inv = sys.modules.get("studio_plugin_rpg.inventory.state")
     if inv is not None and inv.plugin_enabled(session):
         for item in inv.agent_items(session, agent_id):
             item_id = str(item.get("item_id") or "").strip()
@@ -361,7 +362,6 @@ def register(ctx):
         description="HP, AC, equipment, and combat attack actions",
     )
     ctx.register_player_turn_assist(_player_turn_assist)
-    ctx.set_panel_builder(_build_panel)
     ctx.register_panel_action("start_combat", _start_combat_action)
     ctx.register_panel_action("end_combat", _end_combat_action)
     ctx.register_panel_action("set_max_hp", _set_max_hp_action)

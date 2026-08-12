@@ -1,10 +1,11 @@
-"""Combat plugin enablement and extension state."""
+"""Combat enablement and extension state (RPG plugin domain)."""
 
 from __future__ import annotations
 
 from typing import Any
 
-PLUGIN_ID = "combat"
+RPG_PLUGIN_ID = "rpg"
+EXT_KEY = "combat"
 _STUDIO_PLUGINS_KEY = "_studio_plugins"
 PRIVATE_KEY = "combat_plugin"
 DEFAULT_HP = 10
@@ -13,14 +14,14 @@ DEFAULT_HP = 10
 def plugin_enabled(session) -> bool:
     raw = session.extensions.get(_STUDIO_PLUGINS_KEY) or {}
     enabled = raw.get("enabled") or []
-    return PLUGIN_ID in enabled
+    return RPG_PLUGIN_ID in enabled
 
 
 def ensure_combat_state(session) -> dict[str, Any]:
-    ext = session.get_extension(PLUGIN_ID)
+    ext = session.get_extension(EXT_KEY)
     if not isinstance(ext, dict):
         ext = {"active": False, "by_agent": {}}
-        session.set_extension(PLUGIN_ID, ext)
+        session.set_extension(EXT_KEY, ext)
     if "active" not in ext:
         ext["active"] = False
     by_agent = ext.get("by_agent")

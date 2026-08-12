@@ -1,25 +1,26 @@
-"""Inventory extension state helpers."""
+"""Inventory extension state helpers (RPG plugin domain)."""
 
 from __future__ import annotations
 
 import sys
 from typing import Any
 
-PLUGIN_ID = "inventory"
+RPG_PLUGIN_ID = "rpg"
+EXT_KEY = "inventory"
 _STUDIO_PLUGINS_KEY = "_studio_plugins"
 
 
 def plugin_enabled(session) -> bool:
     raw = session.extensions.get(_STUDIO_PLUGINS_KEY) or {}
     enabled = raw.get("enabled") or []
-    return PLUGIN_ID in enabled
+    return RPG_PLUGIN_ID in enabled
 
 
 def ensure_inventory_state(session) -> dict[str, Any]:
-    ext = session.get_extension(PLUGIN_ID)
+    ext = session.get_extension(EXT_KEY)
     if not isinstance(ext, dict):
         ext = {"by_agent": {}}
-        session.set_extension(PLUGIN_ID, ext)
+        session.set_extension(EXT_KEY, ext)
     by_agent = ext.get("by_agent")
     if not isinstance(by_agent, dict):
         by_agent = {}
@@ -37,8 +38,7 @@ def agent_items(session, agent_id: str) -> list[dict[str, Any]]:
 def set_agent_items(session, agent_id: str, items: list[dict[str, Any]]) -> None:
     ext = ensure_inventory_state(session)
     ext["by_agent"][agent_id] = items
-    # Drop / give / consume may remove an equipped item — clear combat slots eagerly.
-    combat_equip = sys.modules.get("studio_plugin_combat.equip")
+    combat_equip = sys.modules.get("studio_plugin_rpg.combat.equip")
     if combat_equip is not None:
         combat_equip.clear_stale_equipment(session, agent_id)
 

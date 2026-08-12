@@ -8,7 +8,7 @@ from typing import Any
 from campaign_rpg_engine.action_outcome import ActionOutcome
 from campaign_rpg_engine.grid import chebyshev_distance
 
-state = sys.modules["studio_plugin_inventory.state"]
+state = sys.modules["studio_plugin_rpg.inventory.state"]
 
 SOCIAL_RANGE = 1
 
@@ -96,7 +96,7 @@ def format_show_event_text(actor_name: str, item: dict[str, Any]) -> str:
 
 def give_carried_item(session, actor, raw_target: str) -> ActionOutcome | str:
     if not state.plugin_enabled(session):
-        return "Inventory plugin is not enabled."
+        return "RPG plugin is not enabled."
 
     resolved = _resolve_agent_item_target(session, actor, raw_target)
     if isinstance(resolved, str):
@@ -125,7 +125,7 @@ def give_carried_item(session, actor, raw_target: str) -> ActionOutcome | str:
 
 def show_carried_item(session, actor, raw_target: str) -> ActionOutcome | str:
     if not state.plugin_enabled(session):
-        return "Inventory plugin is not enabled."
+        return "RPG plugin is not enabled."
 
     resolved = _resolve_agent_item_target(session, actor, raw_target)
     if isinstance(resolved, str):

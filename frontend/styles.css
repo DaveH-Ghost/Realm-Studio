@@ -2644,6 +2644,47 @@ textarea.player-turn-control {
   margin-top: 0.75rem;
 }
 
+.plugins-panel-collapse {
+  margin: 0;
+  border: 1px solid #3a3a48;
+  border-radius: 6px;
+  background: #191922;
+}
+
+.plugins-panel-collapse-summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e8e8f0;
+  user-select: none;
+}
+
+.plugins-panel-collapse-summary::-webkit-details-marker {
+  display: none;
+}
+
+.plugins-panel-collapse-summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1rem;
+  color: #9a9aa8;
+}
+
+.plugins-panel-collapse[open] > .plugins-panel-collapse-summary::before {
+  content: "▾";
+}
+
+.plugins-panel-collapse-body {
+  padding: 0 0.65rem 0.65rem;
+  border-top: 1px solid #3a3a48;
+}
+
+.plugins-panel-collapse-body > .plugins-panel-section:first-child {
+  margin-top: 0.55rem;
+}
+
 .plugins-panel-field {
   display: flex;
   flex-direction: column;
@@ -2653,7 +2694,8 @@ textarea.player-turn-control {
 }
 
 .plugins-panel-field input,
-.plugins-panel-field select {
+.plugins-panel-field select,
+.plugins-panel-field textarea {
   max-width: 100%;
   box-sizing: border-box;
   padding: 0.4rem 0.55rem;
@@ -2661,6 +2703,14 @@ textarea.player-turn-control {
   border-radius: 4px;
   background: #1a1a22;
   color: #e8e8f0;
+}
+
+.plugins-panel-field textarea {
+  min-height: 6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  resize: vertical;
 }
 
 .plugins-kv-list {

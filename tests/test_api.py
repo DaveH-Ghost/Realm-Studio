@@ -60,7 +60,7 @@ def test_get_interaction_handlers_lists_reference_set(client):
 
 
 def test_get_interaction_handlers_includes_enabled_plugin_handlers(client):
-    client.post("/api/plugins/inventory/enable")
+    client.post("/api/plugins/rpg/enable")
     response = client.get("/api/interaction-handlers")
     ids = {item["id"] for item in response.json()["handlers"]}
     assert "inventory_pick_up" in ids
@@ -81,7 +81,7 @@ def test_spawn_from_template_catalog_has_template_id(client):
 
 
 def test_skill_check_catalog_includes_param_fields(client):
-    client.post("/api/plugins/skills/enable")
+    client.post("/api/plugins/rpg/enable")
     response = client.get("/api/interaction-handlers")
     skill = next(h for h in response.json()["handlers"] if h["id"] == "skill_check")
     assert "skill_check" in (skill.get("summary_template") or "")
@@ -101,7 +101,7 @@ def test_player_turn_assist_empty_without_inventory(client):
 def test_player_turn_assist_lists_carried_item_verbs(client):
     from campaign_rpg_engine import ObjectAction
 
-    assert client.post("/api/plugins/inventory/enable").json()["ok"] is True
+    assert client.post("/api/plugins/rpg/enable").json()["ok"] is True
     agent = create_agent(
         name="Hero",
         position=(0, 0),
@@ -154,7 +154,7 @@ def test_player_turn_assist_lists_carried_item_verbs(client):
     assert row["id"] == ball.id
     assert "drop" in row["verbs"]
     assert "drink" in row["verbs"]
-    assert row.get("plugin_id") == "inventory"
+    assert row.get("plugin_id") == "rpg"
 
 
 def test_get_state_includes_vision_units(client):
@@ -542,7 +542,7 @@ def test_get_prompt_block_catalog(client):
     plugin_names = {opt["name"] for opt in plugin_entry["options"]}
     assert "inventory" not in plugin_names
 
-    client.post("/api/plugins/inventory/enable")
+    client.post("/api/plugins/rpg/enable")
     enabled = client.get("/api/prompt-block-catalog").json()
     plugin_entry = next(item for item in enabled["block_types"] if item["type"] == "plugin_slot")
     assert "inventory" in {opt["name"] for opt in plugin_entry["options"]}
@@ -556,14 +556,14 @@ def test_get_turn_verbs(client):
     ids = {verb["id"] for verb in data["verbs"]}
     assert "drop" not in ids
 
-    client.post("/api/plugins/inventory/enable")
+    client.post("/api/plugins/rpg/enable")
     enabled = client.get("/api/turn-verbs").json()
     ids = {verb["id"] for verb in enabled["verbs"]}
     assert "drop" in ids
 
 
 def test_put_prompt_blocks_plugin_slot(client):
-    client.post("/api/plugins/inventory/enable")
+    client.post("/api/plugins/rpg/enable")
     blocks = client.get("/api/prompt-blocks").json()["blocks"]
     blocks.append({"type": "plugin_slot", "name": "inventory"})
     response = client.put("/api/prompt-blocks", json={"blocks": blocks})

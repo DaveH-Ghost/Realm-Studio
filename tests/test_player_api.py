@@ -285,7 +285,7 @@ def test_player_view_can_act_when_initiative_current(client):
 def test_player_view_includes_hp_when_set(client):
     import json
 
-    for pid in ("inventory", "skills", "combat"):
+    for pid in ("rpg",):
         assert client.post(f"/api/plugins/{pid}/enable").json()["ok"] is True
     agent_id = _player(client)
     from backend.session_store import get_session_store
@@ -304,7 +304,7 @@ def test_player_view_includes_hp_when_set(client):
 def test_player_assist_merges_equip_and_hides_combat_attack(client):
     import json
 
-    for pid in ("inventory", "skills", "combat"):
+    for pid in ("rpg",):
         assert client.post(f"/api/plugins/{pid}/enable").json()["ok"] is True
 
     agent_id = _player(client)

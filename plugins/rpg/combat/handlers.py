@@ -7,7 +7,7 @@ from typing import Any
 
 from campaign_rpg_engine.action_outcome import ActionOutcome
 
-state = sys.modules["studio_plugin_combat.state"]
+state = sys.modules["studio_plugin_rpg.combat.state"]
 
 HANDLER_ID = "combat_attack"
 
@@ -174,7 +174,7 @@ def find_combat_attack_action(item: dict[str, Any] | None, action_name: str):
     """Return ObjectAction for *action_name* on *item* when handler is combat_attack."""
     if not item:
         return None
-    serialization = sys.modules.get("studio_plugin_inventory.serialization")
+    serialization = sys.modules.get("studio_plugin_rpg.inventory.serialization")
     if serialization is None:
         return None
     actions = serialization.deserialize_actions(item.get("actions"))
@@ -190,7 +190,7 @@ def combat_attack_action_names(item: dict[str, Any] | None) -> list[str]:
     """Manage-action names on *item* that use the combat_attack handler."""
     if not item:
         return []
-    serialization = sys.modules.get("studio_plugin_inventory.serialization")
+    serialization = sys.modules.get("studio_plugin_rpg.inventory.serialization")
     if serialization is None:
         return []
     actions = serialization.deserialize_actions(item.get("actions"))

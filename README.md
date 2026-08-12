@@ -2,7 +2,7 @@
 
 
 
-**CampAIgn RPG Studio 1.7.6** — GM host for [CampAIgn-RPG-Engine](https://github.com/DaveH-Ghost/CampAIgn-RPG-Engine) (`campaign-rpg-engine>=1.7.6`). Owns the world/session for authoring and play; players join via `/play/generic/` with a short-lived seat link.
+**CampAIgn RPG Studio 1.7.7** — GM host for [CampAIgn-RPG-Engine](https://github.com/DaveH-Ghost/CampAIgn-RPG-Engine) (`campaign-rpg-engine>=1.7.6`). Owns the world/session for authoring and play; players join via `/play/generic/` with a short-lived seat link.
 
 
 
@@ -102,6 +102,10 @@ Product-facing documentation for GMs and players lives in [`User Documents/`](Us
 
 - Markdown source, print HTML, and PDF: **CampAIgn RPG Studio — User Manual**
 - Regenerate with `User Documents/build-pdf.ps1`
+
+## Design docs
+
+How Studio and the engine fit together (for contributors): [`docs/design/`](docs/design/) — start with [architecture.md](docs/design/architecture.md).
 
 ## Prerequisites
 

@@ -146,8 +146,8 @@ def merged_player_turn_assist(session) -> list[dict[str, Any]]:
                 existing["label"] = label
             elif len(label) > len(existing["label"]) and "[equipped]" not in existing["label"]:
                 existing["label"] = label
-            if manifest.plugin_id == "inventory":
-                existing["plugin_id"] = "inventory"
+            if manifest.plugin_id == "rpg":
+                existing["plugin_id"] = "rpg"
     return [by_id[tid] for tid in order]
 
 
@@ -188,8 +188,14 @@ def unbind_enabled_plugin(session, plugin_id: str) -> None:
 
 def sync_enabled_plugins_for_session(session) -> None:
     """Bind listeners for all plugins enabled in *session*."""
+    try:
+        from studio_plugin_rpg.migrate import migrate_legacy_plugin_enablement
+
+        migrate_legacy_plugin_enablement(session)
+    except ImportError:
+        pass
     state = get_studio_plugin_state(session)
-    for plugin_id in state["enabled"]:
+    for plugin_id in list(state["enabled"]):
         if plugin_id in _REGISTRY:
             bind_enabled_plugin(session, plugin_id)
 

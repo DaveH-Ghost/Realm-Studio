@@ -207,14 +207,15 @@ def build_player_view(session: Session, agent_id: str) -> dict[str, Any]:
         "social_candidates": social_candidates,
         **_combat_status_for_view(session, agent),
         **_skills_status_for_view(session, agent),
+        **_resources_status_for_view(session, agent),
         **player_initiative_fields(session, agent.id),
     }
 
 
 def _combat_status_for_view(session: Session, agent) -> dict[str, Any]:
     """Public combat fields for the player YOU panel (empty when combat off / no HP)."""
-    combat_state = sys.modules.get("studio_plugin_combat.state")
-    combat_sheet = sys.modules.get("studio_plugin_combat.sheet")
+    combat_state = sys.modules.get("studio_plugin_rpg.combat.state")
+    combat_sheet = sys.modules.get("studio_plugin_rpg.combat.sheet")
     if combat_state is None or combat_sheet is None:
         return {}
     if not combat_state.plugin_enabled(session):
@@ -232,9 +233,9 @@ def _combat_status_for_view(session: Session, agent) -> dict[str, Any]:
 
 def _skills_status_for_view(session: Session, agent) -> dict[str, Any]:
     """Stats/skills for the player YOU panel when the Skills plugin is enabled."""
-    skills_state = sys.modules.get("studio_plugin_skills.state")
-    skills_sheet = sys.modules.get("studio_plugin_skills.sheet")
-    skills_dice = sys.modules.get("studio_plugin_skills.dice")
+    skills_state = sys.modules.get("studio_plugin_rpg.skills.state")
+    skills_sheet = sys.modules.get("studio_plugin_rpg.skills.sheet")
+    skills_dice = sys.modules.get("studio_plugin_rpg.skills.dice")
     if skills_state is None or skills_sheet is None or skills_dice is None:
         return {}
     if not skills_state.plugin_enabled(session):
@@ -255,6 +256,26 @@ def _skills_status_for_view(session: Session, agent) -> dict[str, Any]:
         for name, level in sorted((data.get("skills") or {}).items())
     ]
     return {"stats": stats_out, "skills": skills_out}
+
+
+def _resources_status_for_view(session: Session, agent) -> dict[str, Any]:
+    """Named resource pools for the player YOU panel when RPG is enabled."""
+    resources_state = sys.modules.get("studio_plugin_rpg.resources.state")
+    resources_sheet = sys.modules.get("studio_plugin_rpg.resources.sheet")
+    if resources_state is None or resources_sheet is None:
+        return {}
+    if not resources_state.plugin_enabled(session):
+        return {}
+    data = resources_sheet.get_resources(agent)
+    resources_out = [
+        {
+            "name": name,
+            "current": int(block["current"]),
+            "max": int(block["max"]),
+        }
+        for name, block in sorted((data.get("resources") or {}).items())
+    ]
+    return {"resources": resources_out}
 
 
 def _assist_for_agent(session: Session, agent_id: str) -> list[dict[str, Any]]:

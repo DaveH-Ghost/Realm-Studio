@@ -47,7 +47,7 @@ def client():
 
 
 def _enable_all(client):
-    for pid in ("inventory", "skills", "combat"):
+    for pid in ("rpg",):
         assert client.post(f"/api/plugins/{pid}/enable").json()["ok"] is True
 
 
@@ -58,9 +58,9 @@ def test_entity_form_sections_and_merge(client):
     assert sections.status_code == 200
     body = sections.json()
     assert body["ok"] is True
-    combat_sections = [s for s in body["sections"] if s["plugin_id"] == "combat"]
+    combat_sections = [s for s in body["sections"] if s["plugin_id"] == "rpg"]
     assert combat_sections
-    prefix = f"efs_combat_{combat_sections[0]['section_id']}_"
+    prefix = f"efs_rpg_{combat_sections[0]['section_id']}_"
     merged = client.post(
         "/api/entity-form-sections/merge",
         json={
@@ -89,7 +89,7 @@ def test_set_max_hp_panel_action(client):
     agent = create_agent(name="Hero", position=(0, 0), personality="x", is_player=True)
     client.post("/api/active-agent", json={"name_or_id": agent.id})
     response = client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "set_max_hp", "params": {"max_hp": 18}},
     )
     assert response.status_code == 200
@@ -158,11 +158,11 @@ def test_combat_attack_templates_on_hit(client, monkeypatch):
     put_initiative(session, enabled=True, order=[fighter.id, foe.id], index=0)
     client.post("/api/active-agent", json={"name_or_id": fighter.id})
     assert client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     ).json()["ok"]
 
-    import studio_plugin_combat.dice as combat_dice
+    import studio_plugin_rpg.combat.dice as combat_dice
 
     monkeypatch.setattr(combat_dice, "roll_d20", lambda rng=None: 15)
     monkeypatch.setattr(
@@ -219,7 +219,7 @@ def test_grant_from_template_panel(client, tmp_path, monkeypatch):
     (tmp_path / "potion.json").write_text(json.dumps(template), encoding="utf-8")
 
     response = client.post(
-        "/api/plugins/inventory/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "grant_from_template", "params": {"template_id": "potion"}},
     )
     assert response.status_code == 200, response.text

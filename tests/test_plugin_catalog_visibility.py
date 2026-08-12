@@ -41,10 +41,10 @@ def test_prompt_slots_hide_disabled_plugin(client):
     slots = client.get("/api/prompt-slots").json()["slots"]
     assert "inventory" not in {item["name"] for item in slots}
 
-    client.post("/api/plugins/inventory/enable")
+    client.post("/api/plugins/rpg/enable")
     slots = client.get("/api/prompt-slots").json()["slots"]
     assert "inventory" in {item["name"] for item in slots}
 
-    client.post("/api/plugins/inventory/disable")
+    client.post("/api/plugins/rpg/disable")
     slots = client.get("/api/prompt-slots").json()["slots"]
     assert "inventory" not in {item["name"] for item in slots}

@@ -7,20 +7,20 @@ from typing import Any
 
 from campaign_rpg_engine.action_outcome import ActionOutcome
 
-state = sys.modules["studio_plugin_combat.state"]
-sheet = sys.modules["studio_plugin_combat.sheet"]
+state = sys.modules["studio_plugin_rpg.combat.state"]
+sheet = sys.modules["studio_plugin_rpg.combat.sheet"]
 
 _EQUIP_VERB = "equip"
 _UNEQUIP_VERB = "unequip"
 
 
 def _inventory_mod():
-    return sys.modules.get("studio_plugin_inventory.state")
+    return sys.modules.get("studio_plugin_rpg.inventory.state")
 
 
 def _skills_sheet(agent) -> dict[str, Any]:
-    skills_sheet = sys.modules.get("studio_plugin_skills.sheet")
-    skills_dice = sys.modules.get("studio_plugin_skills.dice")
+    skills_sheet = sys.modules.get("studio_plugin_rpg.skills.sheet")
+    skills_dice = sys.modules.get("studio_plugin_rpg.skills.dice")
     if skills_sheet is not None:
         return skills_sheet.get_sheet(agent)
     if skills_dice is not None:
@@ -86,7 +86,7 @@ def compute_ac(session, agent) -> int:
     skills = _skills_sheet(agent)
     stats = skills.get("stats") or {}
     dex = int(stats.get("DEX", 10))
-    skills_dice = sys.modules.get("studio_plugin_skills.dice")
+    skills_dice = sys.modules.get("studio_plugin_rpg.skills.dice")
     if skills_dice is not None:
         dex_mod = skills_dice.stat_modifier(dex)
     else:
@@ -127,10 +127,10 @@ def _check_req(agent, req: dict[str, int]) -> str | None:
 
 def equip_item(session, agent, item_id: str) -> ActionOutcome | str:
     if not state.plugin_enabled(session):
-        return "Combat plugin is not enabled."
+        return "RPG plugin is not enabled."
     inv = _inventory_mod()
-    if inv is None or not inv.plugin_enabled(session):
-        return "Inventory plugin must be enabled to equip items."
+    if inv is None:
+        return "Inventory is unavailable."
 
     item_id = (item_id or "").strip()
     if not item_id:
@@ -152,8 +152,8 @@ def equip_item(session, agent, item_id: str) -> ActionOutcome | str:
     clear_stale_equipment(session, agent.id)
     if combat["slot"] == sheet.WEAPON_SLOT:
         state.set_equipped_weapon(session, agent.id, item_id)
-        attack_mod = sys.modules.get("studio_plugin_combat.attack")
-        handlers = sys.modules.get("studio_plugin_combat.handlers")
+        attack_mod = sys.modules.get("studio_plugin_rpg.combat.attack")
+        handlers = sys.modules.get("studio_plugin_rpg.combat.handlers")
         if attack_mod is not None and attack_mod._ATTACK_CTX is not None:
             verbs: list[str] = []
             if handlers is not None:
@@ -175,7 +175,7 @@ def equip_item(session, agent, item_id: str) -> ActionOutcome | str:
 
 def unequip_item(session, agent, target: str) -> ActionOutcome | str:
     if not state.plugin_enabled(session):
-        return "Combat plugin is not enabled."
+        return "RPG plugin is not enabled."
 
     raw = (target or "").strip().lower()
     if not raw:

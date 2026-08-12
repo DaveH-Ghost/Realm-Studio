@@ -9,9 +9,9 @@ from campaign_rpg_engine import Object, ObjectAction, run_interaction_handler
 from campaign_rpg_engine.action_outcome import ActionOutcome
 from campaign_rpg_engine.interact_templates import InteractTemplateContext, format_interact_template
 
-state = sys.modules["studio_plugin_inventory.state"]
-serialization = sys.modules["studio_plugin_inventory.serialization"]
-handlers_mod = sys.modules["studio_plugin_inventory.handlers"]
+state = sys.modules["studio_plugin_rpg.inventory.state"]
+serialization = sys.modules["studio_plugin_rpg.inventory.serialization"]
+handlers_mod = sys.modules["studio_plugin_rpg.inventory.handlers"]
 
 _HANDLER_CONSUME = handlers_mod._HANDLER_CONSUME
 deserialize_actions = serialization.deserialize_actions
@@ -101,7 +101,7 @@ def _handler_consumes_item(action: ObjectAction) -> bool:
 
 def use_inventory_item(session, agent, area, item_id: str, action_name: str) -> ActionOutcome | str:
     if not state.plugin_enabled(session):
-        return "Inventory plugin is not enabled."
+        return "RPG plugin is not enabled."
 
     item_id = (item_id or "").strip()
     action_name = (action_name or "").strip()

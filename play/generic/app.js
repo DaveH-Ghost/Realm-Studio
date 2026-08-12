@@ -1,18 +1,18 @@
 /**
- * /play/generic — player-scoped grid client (Studio 1.7.6).
+ * /play/generic — player-scoped grid client (Studio 1.7.7).
  */
 
-import { hasAppearance, resolveAppearanceUrl } from "/static/appearance.js?v=1.7.6";
-import { CELL_SIZE, initGridViewport, maybeCenterGrid } from "/static/gridViewport.js?v=1.7.6";
-import { asArray, isMultiTileObject, objectFootprintSize, objectOccupiesTile } from "/static/snapshot.js?v=1.7.6";
+import { hasAppearance, resolveAppearanceUrl } from "/static/appearance.js?v=1.7.7";
+import { CELL_SIZE, initGridViewport, maybeCenterGrid } from "/static/gridViewport.js?v=1.7.7";
+import { asArray, isMultiTileObject, objectFootprintSize, objectOccupiesTile } from "/static/snapshot.js?v=1.7.7";
 import {
   buildPlayTurn,
   clearSeatToken,
   fetchPlayerView,
   loadSeatToken,
   postPlayerTurn,
-} from "/play/generic/assets/api.js?v=1.7.6";
-import { renderSceneDecorations } from "/play/generic/assets/decorations.js?v=1.7.6";
+} from "/play/generic/assets/api.js?v=1.7.7";
+import { renderSceneDecorations } from "/play/generic/assets/decorations.js?v=1.7.7";
 
 const statusEl = document.getElementById("play-status");
 const subtitleEl = document.getElementById("play-subtitle");
@@ -24,6 +24,8 @@ const historyEmptyEl = document.getElementById("play-history-empty");
 const visionEl = document.getElementById("play-vision");
 const inventoryEl = document.getElementById("play-inventory");
 const inventoryEmptyEl = document.getElementById("play-inventory-empty");
+const resourcesEl = document.getElementById("play-resources");
+const resourcesEmptyEl = document.getElementById("play-resources-empty");
 const gridViewportEl = document.getElementById("grid-viewport");
 const gridWorldEl = document.getElementById("grid-world");
 const gridEl = document.getElementById("grid");
@@ -611,6 +613,27 @@ function renderSidebar(view, opts = {}) {
       li.appendChild(btn);
       inventoryEl.appendChild(li);
     }
+  }
+
+  renderResources(view);
+}
+
+function renderResources(view) {
+  if (!resourcesEl || !resourcesEmptyEl) return;
+  const resources = asArray(view.resources);
+  resourcesEl.innerHTML = "";
+  if (!resources.length) {
+    resourcesEmptyEl.classList.remove("hidden");
+    return;
+  }
+  resourcesEmptyEl.classList.add("hidden");
+  for (const row of resources) {
+    const li = document.createElement("li");
+    const name = String(row.name || "").trim() || "?";
+    const current = row.current != null ? row.current : "?";
+    const max = row.max != null ? row.max : "?";
+    li.textContent = `${name} ${current}/${max}`;
+    resourcesEl.appendChild(li);
   }
 }
 

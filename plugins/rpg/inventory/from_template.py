@@ -10,8 +10,8 @@ from campaign_rpg_engine.area_edit import generate_object_id
 from campaign_rpg_engine.session_persistence import deserialize_object_action
 from campaign_rpg_engine.world_edit_api import collect_object_ids_in_session
 
-state = sys.modules["studio_plugin_inventory.state"]
-serialization = sys.modules["studio_plugin_inventory.serialization"]
+state = sys.modules["studio_plugin_rpg.inventory.state"]
+serialization = sys.modules["studio_plugin_rpg.inventory.serialization"]
 
 
 def _all_reserved_item_ids(session) -> frozenset[str]:

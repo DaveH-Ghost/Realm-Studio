@@ -6,6 +6,7 @@ import {
   fetchEntityTemplates,
   fetchPluginPanel,
   fetchPlugins,
+  fetchResourceTemplates,
   postPluginAction,
   uploadPlugin,
 } from "./api.js";
@@ -132,6 +133,10 @@ export async function refreshPluginsList() {
 async function renderPluginPanel(pluginId) {
   const host = document.getElementById("plugin-panel-host");
   if (!host) return;
+  const collapseOpen = new Map();
+  for (const el of host.querySelectorAll("details.plugins-panel-collapse[data-collapse-id]")) {
+    collapseOpen.set(el.dataset.collapseId, el.open);
+  }
   host.innerHTML = "";
   let data;
   try {
@@ -152,7 +157,7 @@ async function renderPluginPanel(pluginId) {
     host.appendChild(desc);
   }
   for (const section of panel.sections || []) {
-    host.appendChild(await renderPanelSection(pluginId, section));
+    host.appendChild(await renderPanelSection(pluginId, section, collapseOpen));
   }
 }
 
@@ -172,9 +177,19 @@ function renderInlinePanelInput(field) {
   const span = document.createElement("span");
   span.textContent = field.label || field.id || "Value";
   label.appendChild(span);
+  if (field.type === "textarea") {
+    const textarea = document.createElement("textarea");
+    textarea.value = field.value ?? "";
+    if (field.placeholder) textarea.placeholder = String(field.placeholder);
+    textarea.rows = Number(field.rows) > 0 ? Number(field.rows) : 5;
+    textarea.dataset.panelInput = field.id || "input";
+    label.appendChild(textarea);
+    return label;
+  }
   const input = document.createElement("input");
   input.type = field.type === "text" ? "text" : "number";
   input.value = field.value ?? "";
+  if (field.placeholder) input.placeholder = String(field.placeholder);
   if (field.min != null) input.min = String(field.min);
   if (field.max != null) input.max = String(field.max);
   input.dataset.panelInput = field.id || "input";
@@ -182,9 +197,32 @@ function renderInlinePanelInput(field) {
   return label;
 }
 
-async function renderPanelSection(pluginId, section) {
+async function renderPanelSection(pluginId, section, collapseOpen = null) {
   const wrap = document.createElement("div");
   wrap.className = "plugins-panel-section";
+  if (section.type === "collapse") {
+    const details = document.createElement("details");
+    details.className = "plugins-panel-collapse";
+    const collapseId = String(section.id || section.title || "section").trim() || "section";
+    details.dataset.collapseId = collapseId;
+    if (collapseOpen instanceof Map && collapseOpen.has(collapseId)) {
+      details.open = collapseOpen.get(collapseId) === true;
+    } else {
+      details.open = section.collapsed === false;
+    }
+    const summary = document.createElement("summary");
+    summary.className = "plugins-panel-collapse-summary";
+    summary.textContent = section.title || section.id || "Section";
+    details.appendChild(summary);
+    const body = document.createElement("div");
+    body.className = "plugins-panel-collapse-body";
+    for (const child of section.sections || []) {
+      body.appendChild(await renderPanelSection(pluginId, child, collapseOpen));
+    }
+    details.appendChild(body);
+    wrap.appendChild(details);
+    return wrap;
+  }
   if (section.type === "text") {
     const p = document.createElement("p");
     p.className = "plugins-panel-text";
@@ -236,6 +274,35 @@ async function renderPanelSection(pluginId, section) {
         const opt = document.createElement("option");
         opt.value = tpl.id;
         opt.textContent = tpl.name ? `${tpl.name} (${tpl.id})` : tpl.id;
+        select.appendChild(opt);
+      }
+    } catch {
+      // leave empty beyond blank option
+    }
+    label.appendChild(select);
+    wrap.appendChild(label);
+    return wrap;
+  }
+  if (section.type === "resource_template_id") {
+    const label = document.createElement("label");
+    label.className = "plugins-panel-field";
+    const span = document.createElement("span");
+    span.textContent = section.label || "Resource template";
+    label.appendChild(span);
+    const select = document.createElement("select");
+    select.dataset.panelInput = section.id || "resource_template_id";
+    const blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = "(select resource template)";
+    select.appendChild(blank);
+    try {
+      const data = await fetchResourceTemplates();
+      for (const tpl of data.templates || []) {
+        const opt = document.createElement("option");
+        opt.value = tpl.id;
+        const maxPart = tpl.max != null ? ` max ${tpl.max}` : "";
+        const thresh = tpl.threshold_count ? ` · ${tpl.threshold_count} th` : "";
+        opt.textContent = `${tpl.name || tpl.resource || tpl.id}${maxPart}${thresh}`;
         select.appendChild(opt);
       }
     } catch {

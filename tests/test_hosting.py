@@ -1,4 +1,4 @@
-"""Hosting / public join URL tests (Studio 1.7.6)."""
+"""Hosting / public join URL tests (Studio 1.7.7)."""
 
 from __future__ import annotations
 

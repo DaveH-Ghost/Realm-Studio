@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>CampAIgn — Play</title>
-  <link rel="stylesheet" href="/static/styles.css?v=1.7.6" />
-  <link rel="stylesheet" href="/play/generic/assets/styles.css?v=1.7.6" />
+  <link rel="stylesheet" href="/static/styles.css?v=1.7.7" />
+  <link rel="stylesheet" href="/play/generic/assets/styles.css?v=1.7.7" />
 </head>
 <body class="play-client">
   <header class="play-header">
@@ -98,6 +98,11 @@
         <ul id="play-inventory" class="play-inventory"></ul>
         <p id="play-inventory-empty" class="panel-empty">No carried items.</p>
       </section>
+      <section class="play-panel">
+        <h2>Resources</h2>
+        <ul id="play-resources" class="play-resources"></ul>
+        <p id="play-resources-empty" class="panel-empty">No resources.</p>
+      </section>
       <p class="play-hint">
         Right-click to queue parts of a compound turn. Edit say/emote below the map, then Send once.
       </p>
@@ -121,7 +126,7 @@
   <div id="toast" class="toast hidden" role="status"></div>
 
   <script type="module">
-    const bust = "1.7.6";
+    const bust = "1.7.7";
     import(`/play/generic/assets/app.js?v=${bust}`).catch((err) => {
       const status = document.getElementById("play-status");
       if (status) status.textContent = `JS failed: ${err?.message || err}`;

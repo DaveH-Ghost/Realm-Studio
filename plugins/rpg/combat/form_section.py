@@ -5,8 +5,8 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-state = sys.modules["studio_plugin_combat.state"]
-sheet = sys.modules["studio_plugin_combat.sheet"]
+state = sys.modules["studio_plugin_rpg.combat.state"]
+sheet = sys.modules["studio_plugin_rpg.combat.sheet"]
 
 SECTION_ID = "equipment"
 STAT_OPTIONS = [

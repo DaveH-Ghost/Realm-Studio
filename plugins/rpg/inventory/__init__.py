@@ -14,7 +14,7 @@ _PLUGIN_DIR = Path(__file__).resolve().parent
 
 
 def _import_plugin_module(relative_name: str):
-    qualified = f"studio_plugin_inventory.{relative_name}"
+    qualified = f"studio_plugin_rpg.inventory.{relative_name}"
     if qualified in sys.modules:
         return sys.modules[qualified]
     path = _PLUGIN_DIR / f"{relative_name}.py"
@@ -34,7 +34,7 @@ interact = _import_plugin_module("interact")
 social = _import_plugin_module("social")
 from_template = _import_plugin_module("from_template")
 
-PLUGIN_ID = state.PLUGIN_ID
+PLUGIN_ID = state.RPG_PLUGIN_ID
 PLUGIN_LABEL = "Inventory"
 PLUGIN_VERSION = "2"
 PLUGIN_DESCRIPTION = (
@@ -78,8 +78,8 @@ def _format_inventory_prompt(session, agent_id: str) -> str:
     if not items:
         return "Items in your Inventory:\n(none)"
 
-    combat_state = sys.modules.get("studio_plugin_combat.state")
-    combat_sheet = sys.modules.get("studio_plugin_combat.sheet")
+    combat_state = sys.modules.get("studio_plugin_rpg.combat.state")
+    combat_sheet = sys.modules.get("studio_plugin_rpg.combat.sheet")
 
     lines = ["Items in your Inventory:"]
     for item in items:
@@ -101,7 +101,7 @@ def _format_inventory_prompt(session, agent_id: str) -> str:
         if combat_sheet is not None:
             combat = combat_sheet.parse_item_combat(item)
             if combat and combat.get("slot") == "weapon":
-                handlers = sys.modules.get("studio_plugin_combat.handlers")
+                handlers = sys.modules.get("studio_plugin_rpg.combat.handlers")
                 skip = set()
                 if handlers is not None:
                     skip.update(handlers.weapon_attack_verbs(item, combat))
@@ -131,7 +131,7 @@ def _format_inventory_prompt(session, agent_id: str) -> str:
 
 def _drop_item(session, agent, item_id: str) -> dict[str, Any]:
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Inventory plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     item_id = (item_id or "").strip()
     if not item_id:
         return {"ok": False, "message": "Missing item id."}
@@ -245,7 +245,7 @@ def _build_panel(session):
             }
         )
     else:
-        combat_state = sys.modules.get("studio_plugin_combat.state")
+        combat_state = sys.modules.get("studio_plugin_rpg.combat.state")
         for item in items:
             label = item.get("name") or item.get("item_id")
             item_id = item.get("item_id", "")
@@ -332,6 +332,30 @@ def _show_turn_verb(session, agent, area, turn):
     return outcome
 
 
+def _player_turn_assist(session):
+    if not state.plugin_enabled(session):
+        return []
+    agent_id = getattr(session, "active_agent_id", None)
+    if not agent_id:
+        return []
+    rows: list[dict[str, Any]] = []
+    for item in state.agent_items(session, agent_id):
+        item_id = str(item.get("item_id", "")).strip()
+        if not item_id:
+            continue
+        rows.append(
+            {
+                "id": item_id,
+                "label": str(item.get("name") or item_id),
+                "verbs": interact.inventory_verbs_for_item(
+                    item,
+                    drop_verb=_DROP_VERB,
+                ),
+            }
+        )
+    return rows
+
+
 def register(ctx):
     interact.apply_perception_patch()
     interact._REGISTERED_INVENTORY_VERBS.clear()
@@ -349,7 +373,7 @@ def register(ctx):
         if session is None:
             return "Inventory pick up requires a session."
         if not state.plugin_enabled(session):
-            return "Inventory plugin is not enabled."
+            return "RPG plugin is not enabled."
         items = state.agent_items(session, agent.id)
         if any(item.get("item_id") == obj.id for item in items):
             return f"You are already carrying {obj.name}."
@@ -375,7 +399,7 @@ def register(ctx):
         if session is None:
             return "inventory_add_from_template requires a session."
         if not state.plugin_enabled(session):
-            return "Inventory plugin is not enabled."
+            return "RPG plugin is not enabled."
         template_id = (action.handler_params.get("template_id") or "").strip()
         from backend.entity_templates_api import get_entity_template
 
@@ -443,37 +467,13 @@ def register(ctx):
         description="Lists carried items and inventory verbs",
     )
 
-    def _player_turn_assist(session):
-        if not state.plugin_enabled(session):
-            return []
-        agent_id = getattr(session, "active_agent_id", None)
-        if not agent_id:
-            return []
-        rows: list[dict[str, Any]] = []
-        for item in state.agent_items(session, agent_id):
-            item_id = str(item.get("item_id", "")).strip()
-            if not item_id:
-                continue
-            rows.append(
-                {
-                    "id": item_id,
-                    "label": str(item.get("name") or item_id),
-                    "verbs": interact.inventory_verbs_for_item(
-                        item,
-                        drop_verb=_DROP_VERB,
-                    ),
-                }
-            )
-        return rows
-
     ctx.register_player_turn_assist(_player_turn_assist)
-    ctx.set_panel_builder(_build_panel)
     ctx.register_panel_action("drop_item", _drop_item_action)
     ctx.register_panel_action("use_item", _use_item_action)
 
     def _grant_from_template_panel(session, params: dict[str, Any]) -> dict[str, Any]:
         if not state.plugin_enabled(session):
-            return {"ok": False, "message": "Inventory plugin is not enabled."}
+            return {"ok": False, "message": "RPG plugin is not enabled."}
         agent = session.get_active_agent()
         if agent is None:
             return {"ok": False, "message": "No active agent."}

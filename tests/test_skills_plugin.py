@@ -43,7 +43,7 @@ def client():
 
 
 def _enable_skills(client):
-    response = client.post("/api/plugins/skills/enable")
+    response = client.post("/api/plugins/rpg/enable")
     assert response.status_code == 200
     assert response.json()["ok"] is True
 
@@ -84,7 +84,7 @@ def test_skills_plugin_in_catalog(client):
     response = client.get("/api/plugins")
     assert response.status_code == 200
     ids = {p["id"] for p in response.json()["plugins"]}
-    assert "skills" in ids
+    assert "rpg" in ids
 
 
 def test_defaults_all_tens_in_prompt(client):
@@ -110,7 +110,7 @@ def test_skills_template_vars_merge_when_enabled(client):
     assert by_name["actor"]["source"] == "core"
     for name in ("raw_roll", "roll_bonus", "modified_roll", "dc_target"):
         assert by_name[name]["source"] == "plugin"
-        assert by_name[name]["plugin_id"] == "skills"
+        assert by_name[name]["plugin_id"] == "rpg"
         assert by_name[name]["placeholder"] == "{" + name + "}"
 
 
@@ -123,7 +123,7 @@ def test_skill_check_pass_substitutes_roll_vars(client, monkeypatch):
     action = obj.actions["pick_lock"]
     action.result = "Rolled {raw_roll}{roll_bonus}={modified_roll} vs {dc_target}."
     action.passive_result = "{actor} totals {modified_roll}."
-    import studio_plugin_skills.dice as skills_dice
+    import studio_plugin_rpg.skills.dice as skills_dice
 
     monkeypatch.setattr(skills_dice, "roll_d20", lambda rng=None: 15)
 
@@ -151,7 +151,7 @@ def test_skill_check_pass_substitutes_roll_vars(client, monkeypatch):
 def test_skill_check_pass_uses_success_templates(client, monkeypatch):
     _enable_skills(client)
     agent, lock = _setup_lock(dc="10")
-    import studio_plugin_skills.dice as skills_dice
+    import studio_plugin_rpg.skills.dice as skills_dice
 
     monkeypatch.setattr(skills_dice, "roll_d20", lambda rng=None: 15)
 
@@ -177,7 +177,7 @@ def test_skill_check_pass_uses_success_templates(client, monkeypatch):
 def test_skill_check_fail_uses_fail_templates(client, monkeypatch):
     _enable_skills(client)
     agent, lock = _setup_lock(dc="20")
-    import studio_plugin_skills.dice as skills_dice
+    import studio_plugin_rpg.skills.dice as skills_dice
 
     monkeypatch.setattr(skills_dice, "roll_d20", lambda rng=None: 2)
 
@@ -208,7 +208,7 @@ def test_skill_bonus_applies(client, monkeypatch):
     agent, lock = _setup_lock(dc="15", skill="lockpicking")
     import json
 
-    import studio_plugin_skills.dice as skills_dice
+    import studio_plugin_rpg.skills.dice as skills_dice
 
     monkeypatch.setattr(skills_dice, "roll_d20", lambda rng=None: 10)
     payload = {
@@ -240,7 +240,7 @@ def test_panel_shows_active_agent_sheet(client):
     _enable_skills(client)
     agent = create_agent(name="Hero", position=(1, 1), personality=".", is_player=True)
     client.post("/api/active-agent", json={"name_or_id": agent.id})
-    panel = client.get("/api/plugins/skills/panel").json()
+    panel = client.get("/api/plugins/rpg/panel").json()
     assert panel["ok"] is True
     text = str(panel["panel"])
     assert "Hero" in text
@@ -256,7 +256,7 @@ def test_init_stats_writes_private_data(client):
     assert not (get_session().get_agent(agent.id).private_data or "").strip()
 
     init = client.post(
-        "/api/plugins/skills/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "init_stats", "params": {}},
     )
     assert init.status_code == 200
@@ -270,19 +270,19 @@ def test_init_stats_writes_private_data(client):
     assert '"CON": 10' in live.private_data
 
     again = client.post(
-        "/api/plugins/skills/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "init_stats", "params": {}},
     )
     assert again.status_code == 400
     assert "already" in str(again.json().get("detail", "")).lower()
 
-    panel = client.get("/api/plugins/skills/panel").json()
+    panel = client.get("/api/plugins/rpg/panel").json()
     assert "init_stats" not in str(panel["panel"])
 
 
 def test_pass_handler_inventory_pick_up(client, monkeypatch):
     _enable_skills(client)
-    assert client.post("/api/plugins/inventory/enable").json()["ok"] is True
+    assert client.post("/api/plugins/rpg/enable").json()["ok"] is True
 
     agent = create_agent(
         name="Scout",
@@ -314,7 +314,7 @@ def test_pass_handler_inventory_pick_up(client, monkeypatch):
             passive_result="{actor} snatches the relic.",
         ),
     )
-    import studio_plugin_skills.dice as skills_dice
+    import studio_plugin_rpg.skills.dice as skills_dice
 
     monkeypatch.setattr(skills_dice, "roll_d20", lambda rng=None: 15)
     client.post("/api/active-agent", json={"name_or_id": agent.id})
@@ -370,7 +370,7 @@ def test_fail_handler_delete_self(client, monkeypatch):
             passive_result="{actor} grabs it.",
         ),
     )
-    import studio_plugin_skills.dice as skills_dice
+    import studio_plugin_rpg.skills.dice as skills_dice
 
     monkeypatch.setattr(skills_dice, "roll_d20", lambda rng=None: 2)
     client.post("/api/active-agent", json={"name_or_id": agent.id})
@@ -392,7 +392,7 @@ def test_fail_handler_delete_self(client, monkeypatch):
 
 
 def test_reject_skill_check_as_followup():
-    from studio_plugin_skills.handlers import validate_skill_check_params
+    from studio_plugin_rpg.skills.handlers import validate_skill_check_params
 
     err = validate_skill_check_params({"stat": "STR", "dc": "10", "pass_handler": "skill_check"})
     assert err is not None

@@ -11,7 +11,7 @@ _PLUGIN_DIR = Path(__file__).resolve().parent
 
 
 def _import_plugin_module(relative_name: str):
-    qualified = f"studio_plugin_skills.{relative_name}"
+    qualified = f"studio_plugin_rpg.skills.{relative_name}"
     if qualified in sys.modules:
         return sys.modules[qualified]
     path = _PLUGIN_DIR / f"{relative_name}.py"
@@ -29,7 +29,7 @@ dice = _import_plugin_module("dice")
 sheet = _import_plugin_module("sheet")
 handlers = _import_plugin_module("handlers")
 
-PLUGIN_ID = state.PLUGIN_ID
+PLUGIN_ID = state.RPG_PLUGIN_ID
 PLUGIN_LABEL = "Skills"
 PLUGIN_VERSION = "1"
 PLUGIN_DESCRIPTION = (
@@ -165,7 +165,7 @@ def _build_panel(session):
 def _init_stats_action(session, params: dict[str, Any]) -> dict[str, Any]:
     del params
     if not state.plugin_enabled(session):
-        return {"ok": False, "message": "Skills plugin is not enabled."}
+        return {"ok": False, "message": "RPG plugin is not enabled."}
     agent = session.get_active_agent()
     if agent is None:
         return {"ok": False, "message": "No active agent."}
@@ -187,5 +187,4 @@ def register(ctx):
         _prompt_slot,
         description="Active agent stats and skills",
     )
-    ctx.set_panel_builder(_build_panel)
     ctx.register_panel_action("init_stats", _init_stats_action)

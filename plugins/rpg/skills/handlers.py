@@ -13,9 +13,9 @@ from campaign_rpg_engine.interaction_handlers import (
     validate_handler_params,
 )
 
-dice = sys.modules["studio_plugin_skills.dice"]
-sheet = sys.modules["studio_plugin_skills.sheet"]
-state = sys.modules["studio_plugin_skills.state"]
+dice = sys.modules["studio_plugin_rpg.skills.dice"]
+sheet = sys.modules["studio_plugin_rpg.skills.sheet"]
+state = sys.modules["studio_plugin_rpg.skills.state"]
 
 HANDLER_ID = "skill_check"
 
@@ -214,7 +214,7 @@ def skill_check(session, area, agent, obj, action) -> ActionOutcome | str | None
     if session is None:
         return "skill_check requires a session."
     if not state.plugin_enabled(session):
-        return "Skills plugin is not enabled."
+        return "RPG plugin is not enabled."
 
     params = dict(action.handler_params or {})
     err = validate_skill_check_params(params)

@@ -139,6 +139,19 @@ class AreaTemplateSpawnFromBodyRequest(BaseModel):
     mode: str = "new"
 
 
+class ResourceTemplateSaveRequest(BaseModel):
+    """Create/update a resource template on disk."""
+
+    template: dict[str, object]
+    filename: str | None = None
+
+
+class ResourceTemplateApplyRequest(BaseModel):
+    """Apply a resource template to an agent (default: active agent)."""
+
+    agent_id: str | None = None
+
+
 class CreateDecorationRequest(BaseModel):
     kind: str = Field(min_length=1)
     image: str = Field(min_length=1)

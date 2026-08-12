@@ -52,9 +52,9 @@ def client():
 
 
 def _enable_deps(client):
-    assert client.post("/api/plugins/inventory/enable").json()["ok"] is True
-    assert client.post("/api/plugins/skills/enable").json()["ok"] is True
-    assert client.post("/api/plugins/combat/enable").json()["ok"] is True
+    assert client.post("/api/plugins/rpg/enable").json()["ok"] is True
+    assert client.post("/api/plugins/rpg/enable").json()["ok"] is True
+    assert client.post("/api/plugins/rpg/enable").json()["ok"] is True
 
 
 def _weapon_private_data(**overrides):
@@ -118,14 +118,14 @@ def test_combat_plugin_in_catalog(client):
     response = client.get("/api/plugins")
     assert response.status_code == 200
     ids = {p["id"] for p in response.json()["plugins"]}
-    assert "combat" in ids
+    assert "rpg" in ids
 
 
 def test_start_combat_refuses_without_initiative(client):
     _enable_deps(client)
     create_agent(name="Solo", position=(0, 0), personality="x")
     response = client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     )
     assert response.status_code == 400
@@ -136,7 +136,7 @@ def test_start_combat_refuses_without_initiative(client):
 def test_start_combat_seeds_hp_and_end_clears(client):
     fighter, foe = _setup_fighters(client)
     response = client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     )
     assert response.status_code == 200
@@ -149,7 +149,7 @@ def test_start_combat_seeds_hp_and_end_clears(client):
         assert data["combat_plugin"]["max_hp"] == 10
 
     end = client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "end_combat", "params": {}},
     )
     assert end.json()["ok"] is True
@@ -160,7 +160,7 @@ def test_emit_combat_start_tag(client):
     fighter, foe = _setup_fighters(client)
     del foe
     session = get_session()
-    import studio_plugin_combat.state as combat_state
+    import studio_plugin_rpg.combat.state as combat_state
 
     combat_state.ensure_combat_state(session)
     assert session.get_extension("combat").get("active") is not True
@@ -218,7 +218,7 @@ def test_equip_unequip_and_inventory_equipped_marker(client):
         "obj_sword_1"
     )
 
-    import studio_plugin_inventory as inv_plugin
+    import studio_plugin_rpg.inventory as inv_plugin
 
     text = inv_plugin._format_inventory_prompt(session, fighter.id)
     assert "[equipped]" in text
@@ -308,11 +308,11 @@ def test_attack_refused_outside_combat_unarmed_in_combat(client, monkeypatch):
     put_initiative(session, enabled=True, order=[fighter.id, foe.id], index=0)
     client.post("/api/active-agent", json={"name_or_id": fighter.id})
     assert client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     ).json()["ok"]
 
-    import studio_plugin_combat.dice as combat_dice
+    import studio_plugin_rpg.combat.dice as combat_dice
 
     monkeypatch.setattr(combat_dice, "roll_d20", lambda rng=None: 15)
     monkeypatch.setattr(
@@ -350,11 +350,11 @@ def test_combat_prompt_lists_initiative_combatants(client):
     fighter, foe = _setup_fighters(client)
     session = get_session()
     assert client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     ).json()["ok"]
 
-    import studio_plugin_combat.prompt as combat_prompt
+    import studio_plugin_rpg.combat.prompt as combat_prompt
 
     text = combat_prompt.format_combat_prompt(session, session.get_agent(fighter.id))
     assert "Combatants (initiative order" in text
@@ -368,7 +368,7 @@ def test_downed_removes_from_initiative(client, monkeypatch):
     fighter, foe = _setup_fighters(client)
     session = get_session()
     assert client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     ).json()["ok"]
 
@@ -379,7 +379,7 @@ def test_downed_removes_from_initiative(client, monkeypatch):
         json.dumps({"combat_plugin": {"hp": 1, "max_hp": 10}}),
     )
 
-    import studio_plugin_combat.dice as combat_dice
+    import studio_plugin_rpg.combat.dice as combat_dice
 
     monkeypatch.setattr(combat_dice, "roll_d20", lambda rng=None: 20)
     monkeypatch.setattr(
@@ -444,7 +444,7 @@ def test_gm_panel_equip_active_agent(client):
     _give_item(session, fighter.id, sword)
     client.post("/api/active-agent", json={"name_or_id": fighter.id})
     equip_res = client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "equip_item", "params": {"item_id": "obj_gm_equip_sword"}},
     )
     assert equip_res.json()["ok"] is True, equip_res.json()
@@ -452,7 +452,7 @@ def test_gm_panel_equip_active_agent(client):
         "obj_gm_equip_sword"
     )
     unequip_res = client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "unequip_item", "params": {"item_id": "obj_gm_equip_sword"}},
     )
     assert unequip_res.json()["ok"] is True
@@ -462,7 +462,7 @@ def test_gm_panel_equip_active_agent(client):
 def test_combat_prompt_says_not_in_combat_when_inactive(client):
     fighter, _foe = _setup_fighters(client)
     session = get_session()
-    import studio_plugin_combat.prompt as combat_prompt
+    import studio_plugin_rpg.combat.prompt as combat_prompt
 
     text = combat_prompt.format_combat_prompt(session, session.get_agent(fighter.id))
     assert "You are currently not in combat" in text
@@ -505,7 +505,7 @@ def test_equip_armor_and_swing_attack(client, monkeypatch):
             "actions": {},
         },
     )
-    import studio_plugin_combat.state as combat_state
+    import studio_plugin_rpg.combat.state as combat_state
 
     combat_state.set_equipped_armor(session, foe.id, "obj_armor_1")
 
@@ -528,11 +528,11 @@ def test_equip_armor_and_swing_attack(client, monkeypatch):
     put_initiative(session, enabled=True, order=[fighter.id, foe.id], index=0)
     client.post("/api/active-agent", json={"name_or_id": fighter.id})
     assert client.post(
-        "/api/plugins/combat/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "start_combat", "params": {}},
     ).json()["ok"]
 
-    import studio_plugin_combat.dice as combat_dice
+    import studio_plugin_rpg.combat.dice as combat_dice
 
     monkeypatch.setattr(combat_dice, "roll_d20", lambda rng=None: 1)
 

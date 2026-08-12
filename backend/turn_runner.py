@@ -75,7 +75,7 @@ def _after_successful_turn(session: Session) -> None:
     """Plugin follow-ups that must run after session_turn has advanced."""
     import sys
 
-    combat_attack = sys.modules.get("studio_plugin_combat.attack")
+    combat_attack = sys.modules.get("studio_plugin_rpg.combat.attack")
     if combat_attack is not None and hasattr(combat_attack, "flush_deferred_downed_events"):
         combat_attack.flush_deferred_downed_events(session)
 

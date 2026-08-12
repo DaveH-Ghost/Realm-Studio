@@ -6,8 +6,8 @@ import json
 import sys
 from typing import Any
 
-dice = sys.modules["studio_plugin_skills.dice"]
-state = sys.modules["studio_plugin_skills.state"]
+dice = sys.modules["studio_plugin_rpg.skills.dice"]
+state = sys.modules["studio_plugin_rpg.skills.state"]
 
 
 def parse_private_dict(text: str) -> tuple[dict[str, Any] | None, str | None]:

@@ -817,6 +817,15 @@ export async function fetchEntityTemplates() {
   return data;
 }
 
+export async function fetchResourceTemplates() {
+  const res = await fetch("/api/resource-templates");
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    throw new Error(data.message || `GET /api/resource-templates failed: HTTP ${res.status}`);
+  }
+  return data;
+}
+
 export async function postSaveEntityTemplate({
   kind,
   entityId,

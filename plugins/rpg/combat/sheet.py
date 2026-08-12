@@ -6,7 +6,7 @@ import json
 import sys
 from typing import Any
 
-state = sys.modules["studio_plugin_combat.state"]
+state = sys.modules["studio_plugin_rpg.combat.state"]
 
 WEAPON_SLOT = "weapon"
 ARMOR_SLOT = "armor"

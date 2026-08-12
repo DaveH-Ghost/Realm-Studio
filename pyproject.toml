@@ -1,6 +1,6 @@
 [project]
 name = "campaign-rpg-studio"
-version = "1.7.6"
+version = "1.7.7"
 description = "GM host for CampAIgn-RPG-Engine — world authoring and session authority"
 readme = "README.md"
 requires-python = ">=3.11"

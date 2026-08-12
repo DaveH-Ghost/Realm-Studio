@@ -1,4 +1,4 @@
-"""Listen bind + public base URL for remote player join links (Studio 1.7.6)."""
+"""Listen bind + public base URL for remote player join links (Studio 1.7.7)."""
 
 from __future__ import annotations
 

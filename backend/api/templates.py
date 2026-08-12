@@ -29,6 +29,13 @@ from backend.entity_templates_api import (
     spawn_entity_from_template_data,
     spawn_entity_template,
 )
+from backend.resource_templates_api import (
+    apply_resource_template_to_agent,
+    delete_resource_template,
+    get_resource_template,
+    list_resource_templates,
+    save_resource_template,
+)
 from backend.schemas import (
     AreaTemplateImportRequest,
     AreaTemplateSaveRequest,
@@ -38,6 +45,8 @@ from backend.schemas import (
     EntityTemplateSaveRequest,
     EntityTemplateSpawnFromBodyRequest,
     EntityTemplateSpawnRequest,
+    ResourceTemplateApplyRequest,
+    ResourceTemplateSaveRequest,
 )
 from backend.session_store import get_session_store
 
@@ -257,6 +266,57 @@ def spawn_area_template_route(
 @router.delete("/api/area-templates/{template_id}")
 def delete_area_template_route(template_id: str) -> dict[str, object]:
     result = delete_area_template(template_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail=result.get("message", "Not found"))
+    return result
+
+
+@router.get("/api/resource-templates")
+def get_resource_templates_route() -> dict[str, object]:
+    return list_resource_templates()
+
+
+@router.get("/api/resource-templates/{template_id}")
+def get_resource_template_route(template_id: str) -> dict[str, object]:
+    result = get_resource_template(template_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail=result.get("message", "Not found"))
+    return result
+
+
+@router.post("/api/resource-templates")
+def save_resource_template_route(body: ResourceTemplateSaveRequest) -> dict[str, object]:
+    result = save_resource_template(dict(body.template), filename=body.filename)
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("message", "Save failed"))
+    return result
+
+
+@router.post("/api/resource-templates/{template_id}/apply")
+def apply_resource_template_route(
+    template_id: str,
+    body: ResourceTemplateApplyRequest | None = None,
+) -> dict[str, object]:
+    loaded = get_resource_template(template_id)
+    if not loaded.get("ok"):
+        raise HTTPException(status_code=404, detail=loaded.get("message", "Not found"))
+    session = get_session_store().session
+    agent_id = body.agent_id if body is not None else None
+    if agent_id:
+        agent = session.get_agent(agent_id)
+    else:
+        agent = session.get_active_agent()
+    if agent is None:
+        raise HTTPException(status_code=400, detail="No agent to apply resource template to.")
+    result = apply_resource_template_to_agent(session, agent, loaded["template"])
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("message", "Apply failed"))
+    return result
+
+
+@router.delete("/api/resource-templates/{template_id}")
+def delete_resource_template_route(template_id: str) -> dict[str, object]:
+    result = delete_resource_template(template_id)
     if not result.get("ok"):
         raise HTTPException(status_code=404, detail=result.get("message", "Not found"))
     return result

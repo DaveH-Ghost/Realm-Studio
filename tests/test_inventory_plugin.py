@@ -49,7 +49,7 @@ def client():
 
 
 def _enable_inventory(client):
-    response = client.post("/api/plugins/inventory/enable")
+    response = client.post("/api/plugins/rpg/enable")
     assert response.status_code == 200
     assert response.json()["ok"] is True
 
@@ -112,7 +112,7 @@ def test_inventory_plugin_in_catalog(client):
     response = client.get("/api/plugins")
     assert response.status_code == 200
     ids = {p["id"] for p in response.json()["plugins"]}
-    assert "inventory" in ids
+    assert "rpg" in ids
 
 
 def test_pick_up_and_drop_via_panel(client):
@@ -139,12 +139,12 @@ def test_pick_up_and_drop_via_panel(client):
     inv = session.get_extension("inventory")
     assert ball.id in {item["item_id"] for item in inv["by_agent"][agent.id]}
 
-    panel = client.get("/api/plugins/inventory/panel").json()
+    panel = client.get("/api/plugins/rpg/panel").json()
     assert panel["ok"] is True
     assert "Travel Mug" in str(panel["panel"])
 
     drop = client.post(
-        "/api/plugins/inventory/action",
+        "/api/plugins/rpg/action",
         json={"action_id": "drop_item", "params": {"item_id": ball.id}},
     )
     assert drop.status_code == 200
@@ -624,7 +624,7 @@ def test_drink_via_plugins_panel(client):
     )
 
     use = client.post(
-        "/api/plugins/inventory/action",
+        "/api/plugins/rpg/action",
         json={
             "action_id": "use_item",
             "params": {"item_id": mug.id, "action": "drink"},

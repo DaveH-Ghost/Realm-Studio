@@ -4,6 +4,30 @@ Studio is distributed via GitHub only (not PyPI). Version tags match `pyproject.
 
 ---
 
+## 1.7.7
+
+**Requires:** `campaign-rpg-engine>=1.7.6`
+
+### Plugins
+
+- **Inventory**, **Skills**, and **Combat** are merged into one native plugin: **RPG** (`rpg`). One enable click turns on the full stack.
+- Prompt layout slots stay named `inventory`, `skills`, and `combat` (owned by RPG).
+- Handler ids and `private_data` keys (`skills_plugin`, `combat_plugin`) are unchanged.
+- Session extension blobs remain `extensions.inventory` and `extensions.combat`.
+- Loading a session that still lists `inventory` / `skills` / `combat` in `_studio_plugins.enabled` auto-migrates those ids to `rpg`.
+- **Resources** under RPG: free-form named current/max pools in `private_data.resources_plugin` (mana, hunger, …).
+- Handlers **`resource_adjust`** (amount +/−) and **`resource_require`** (gate if current &lt; cost) for object actions.
+- Optional **thresholds** on each resource emit targeted or area events when a border is crossed (`below`/`above`, `value`/`percent`, `self`/`area`).
+- Prompt slot `resources`; RPG panel **Set resource**; player view exposes `{ name, current, max }`.
+- **Resource templates** library (`resource_templates/*.json`): save/apply named pools with thresholds from the Resources panel; agent entity templates already round-trip `private_data` (including resources).
+- HP stays in `combat_plugin` (unchanged).
+
+### Docs
+
+- Plugins README and user manual Chapter 7 / Chapter 8 updated for the single RPG plugin (Inventory, Skills, Resources, Combat), resource templates/thresholds, and the play-client Resources panel.
+
+---
+
 ## 1.7.6
 
 **Requires:** `campaign-rpg-engine>=1.7.6`

@@ -167,14 +167,14 @@ def main() -> None:
         "timeout_graceful_shutdown": 2,
     }
     if args.reload:
-        reload_dirs = [str(_STUDIO_DIR)]
-        if _ENGINE_ROOT.is_dir():
-            reload_dirs.append(str(_ENGINE_ROOT))
+    reload_dirs = [str(_STUDIO_DIR)]
+    if _ENGINE_ROOT.is_dir():
+        reload_dirs.append(str(_ENGINE_ROOT))
         run_kwargs.update(
-            reload=True,
-            reload_dirs=reload_dirs,
-            reload_excludes=[".custom_plugins/*"],
-        )
+        reload=True,
+        reload_dirs=reload_dirs,
+        reload_excludes=[".custom_plugins/*"],
+    )
         uvicorn.run(**run_kwargs)
         return
 
